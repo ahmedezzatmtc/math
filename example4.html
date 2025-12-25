@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال ٤ — أنشطة الرياضيات</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --card-radius:12px;
+  --card-shadow:0 8px 20px rgba(0,0,0,0.08);
+  font-family:"Cairo", sans-serif;
+}
+
+html,body{margin:0;padding:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),var(--blue-deep));
+  padding:20px 16px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar h3{margin:0 0 10px;font-size:18px}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{
+  display:flex;gap:10px;padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.08);cursor:pointer;font-size:14px
+}
+.progress-item .bullet{
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(255,255,255,0.4)
+}
+.progress-item.answered .bullet{background:var(--success)}
+.progress-summary{
+  padding:10px;text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;font-weight:700
+}
+.sidebar-divider{height:1px;background:rgba(255,255,255,0.3)}
+.sidebar-btn{
+  width:100%;background:var(--blue);color:#fff;
+  border:none;padding:10px;border-radius:10px;cursor:pointer
+}
+
+/* CONTENT */
+.content{flex:1;padding:28px}
+.card{
+  max-width:900px;margin:auto;background:#fff;
+  padding:24px;border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow)
+}
+.card h2{margin:0;font-size:24px}
+.instruction{
+  background:#e9f2ff;padding:14px;border-radius:10px;
+  margin:20px 0;font-size:18px;line-height:1.8;white-space:pre-line
+}
+.answer-row{text-align:center;margin-top:20px}
+.answer-input{
+  width:200px;padding:10px;font-size:22px;
+  border-radius:10px;border:2px solid #ccd3df;text-align:center
+}
+.btn{
+  background:var(--blue);color:#fff;
+  padding:10px 20px;border:none;border-radius:10px;
+  cursor:pointer;font-size:16px
+}
+.btn.small{padding:8px 14px;font-size:14px}
+.feedback{
+  margin-top:15px;text-align:center;
+  font-size:18px;font-weight:700
+}
+.navigation-section{
+  margin-top:32px;padding-top:18px;
+  border-top:2px solid #dde3ee;
+  display:flex;justify-content:center;gap:20px
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <nav id="progressList" class="progress-list"></nav>
+  <div id="progressSummary" class="progress-summary"></div>
+  <div class="sidebar-divider"></div>
+  <button class="sidebar-btn" onclick="location.href='index.html'">
+    العودة إلى القائمة الرئيسية
+  </button>
+</aside>
+
+<main class="content">
+  <div class="card">
+
+    <h2>مثال 4</h2>
+
+    <div class="instruction">
+اكتب أصغر عدد فردي يحقق الشرطين التاليين:
+
+١) يقع بين العددين ٥٠٠ و ٦٠٠  
+٢) مجموع أرقامه يساوي ٨
+    </div>
+
+    <div class="answer-row">
+      <input id="answerInput" class="answer-input" type="number" placeholder="اكتب العدد هنا">
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button id="checkBtn" class="btn">تحقق</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="navigation-section">
+      <button id="prevBtn" class="btn small">رجوع</button>
+      <button id="nextBtn" class="btn small">التالي</button>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script>
+const SESSION_KEY="timss_current_user";
+const PAGE_ID="example4";
+const PAGE_LIST=[
+  "example1.html","example2.html","example3.html","example4.html",
+  "example5.html","example6.html","example7.html","example8.html",
+  "example9.html","example10.html","example11.html","example12.html"
+];
+
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session) location.href="login.html";
+
+const isTeacher=session.type==="teacher";
+const studentId=isTeacher?null:session.id;
+const STORAGE_KEY=isTeacher?"timss_progress_teacher":"timss_progress_"+studentId;
+
+function readProgress(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}
+function writeProgress(o){localStorage.setItem(STORAGE_KEY,JSON.stringify(o))}
+
+function renderSidebar(){
+  const data=readProgress();
+  const list=document.getElementById("progressList");
+  const sum=document.getElementById("progressSummary");
+  list.innerHTML="";let done=0;
+
+  PAGE_LIST.forEach((href,i)=>{
+    const id="example"+(i+1);
+    if(data[id]?.answered) done++;
+    const div=document.createElement("div");
+    div.className="progress-item"+(data[id]?.answered?" answered":"");
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>location.href=href;
+    list.appendChild(div);
+  });
+  sum.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+const CORRECT_ANSWER=503;
+const input=document.getElementById("answerInput");
+const fb=document.getElementById("feedback");
+
+document.getElementById("checkBtn").onclick=()=>{
+  const ans=input.value.trim();
+  if(!ans){
+    fb.style.color="var(--danger)";
+    fb.textContent="الرجاء إدخال العدد.";
+    return;
+  }
+
+  const correct=Number(ans)===CORRECT_ANSWER;
+
+  /* ✅ FIX: correctAnswer is now saved */
+  const p=readProgress();
+  p[PAGE_ID]={
+    answered:true,
+    correct:correct,
+    answer:ans,
+    correctAnswer:CORRECT_ANSWER
+  };
+  writeProgress(p);
+  renderSidebar();
+
+  if(isTeacher){
+    fb.style.color=correct?"var(--success)":"var(--danger)";
+    fb.textContent=correct
+      ? `✔ إجابة صحيحة. العدد هو ${CORRECT_ANSWER}.`
+      : `✖ الإجابة الصحيحة هي ${CORRECT_ANSWER}.`;
+  }else{
+    fb.style.color="var(--success)";
+    fb.textContent="تم تسجيل إجابتك.";
+  }
+};
+
+(function restore(){
+  const p=readProgress()[PAGE_ID];
+  if(p){
+    input.value=p.answer||"";
+    if(isTeacher){
+      fb.style.color=p.correct?"var(--success)":"var(--danger)";
+      fb.textContent=p.correct
+        ? `✔ إجابة صحيحة. العدد هو ${CORRECT_ANSWER}.`
+        : `✖ الإجابة الصحيحة هي ${CORRECT_ANSWER}.`;
+    }
+  }
+})();
+
+const INDEX=PAGE_LIST.indexOf("example4.html");
+prevBtn.onclick=()=>location.href=INDEX<=0?"index.html":PAGE_LIST[INDEX-1];
+nextBtn.onclick=()=>location.href=INDEX>=PAGE_LIST.length-1?"result.html":PAGE_LIST[INDEX+1];
+
+renderSidebar();
+</script>
+</body>
+</html>

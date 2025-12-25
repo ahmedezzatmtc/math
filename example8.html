@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال 8 — استعمل الشكل المجاور</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --light:#f7f9ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --radius:12px;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR (UNCHANGED) */
+
+/* ================= SIDEBAR (Unified – same as Example 7) ================= */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  padding:20px 16px;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.sidebar h3{
+  margin:0 0 10px 0;
+  font-size:18px;
+  font-weight:700;
+}
+
+.progress-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.progress-item{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  align-items:center;
+  font-size:14px;
+}
+
+.progress-item .bullet{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.4);
+}
+
+.progress-item.answered .bullet{
+  background:var(--success);
+}
+
+.progress-summary{
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;
+  font-weight:700;
+}
+
+.sidebar-divider{
+  width:100%;
+  height:1px;
+  background:rgba(255,255,255,0.3);
+  margin:6px 0;
+}
+
+.sidebar-btn{
+  width:100%;
+}
+
+.btn{
+  background:var(--blue);
+  color:white;
+  padding:12px 18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+
+/* MAIN */
+.content{flex:1;padding:24px}
+.card{
+  max-width:900px;margin:auto;background:#fff;
+  padding:22px;border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.06)
+}
+.header h2{margin:0 0 16px;font-size:22px}
+
+/* IMAGE */
+.diagram img{
+  width:480px;border-radius:10px;border:1px solid #ddd;
+}
+
+/* QUESTION CARDS */
+.q-card{
+  margin-top:14px;
+  padding:14px;
+  border-radius:12px;
+  background:#f8fbff;
+  border:1px solid #dbe6f6;
+}
+.q-title{
+  font-weight:800;
+  margin-bottom:8px;
+}
+.select{
+  width:180px;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #ccd6e2;
+  font-size:15px;
+}
+
+.controls{
+  margin-top:18px;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+.btn{
+  background:var(--blue);color:#fff;
+  padding:10px 18px;
+  border-radius:10px;border:none;
+  cursor:pointer;font-size:15px;
+}
+.note{text-align:center;color:var(--muted);margin-top:8px}
+.nav-row{
+  margin-top:22px;padding-top:16px;
+  border-top:2px solid #eef4fb;
+  display:flex;justify-content:center;gap:14px
+}
+
+/* Keep diagram visible while answering */
+.sticky-diagram{
+  position: sticky;
+  top: 16px;
+  z-index: 2;
+  background: #fff;
+  padding-bottom: 10px;
+}
+
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+  <aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+
+  <nav id="progressList" class="progress-list"></nav>
+
+  <div id="progressSummary" class="progress-summary"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <button class="btn sidebar-btn" onclick="window.location.href='index.html'">
+    العودة إلى القائمة الرئيسية
+  </button>
+</aside>
+
+
+
+<main class="content">
+<div class="card">
+
+<div class="header">
+  <h2>باستخدام الشكل المجاور أجب عما يأتي:</h2>
+</div>
+
+<div class="diagram sticky-diagram">
+  <img src="../assets/shape1.PNG">
+</div>
+
+
+<!-- A -->
+<div class="q-card">
+  <div class="q-title">A) قطعة مستقيمة موازية لـ AM</div>
+  <select id="A" class="select">
+    <option value="">اختر</option>
+    <option value="NF">ED</option> 
+    <option value="AB">AB</option>
+    <option value="MC">MC</option>
+    <option value="LK">LK</option><!-- ✔ -->
+  </select>
+</div>
+
+<!-- B -->
+<div class="q-card">
+  <div class="q-title">B) قطعة مستقيمة متعامدة مع AM</div>
+  <select id="B" class="select">
+    <option value="">اختر</option>
+    <option value="MC">MC</option> 
+    <option value="NF">NF</option>
+    <option value="LK">LK</option>
+    <option value="DE">DE</option><!-- ✔ -->
+  </select>
+</div>
+
+<!-- C -->
+<div class="q-card">
+  <div class="q-title">C) زاوية قائمة</div>
+  <select id="C" class="select">
+    <option value="">اختر</option>
+    <option value="∠AMC">∠AMC</option> 
+    <option value="∠LMN">∠LMN</option>
+    <option value="∠MNF">∠MNF</option>
+    <option value="∠ABC">∠ABC</option><!-- ✔ -->
+  </select>
+</div>
+
+<!-- D -->
+<div class="q-card">
+  <div class="q-title">D) زاوية أصغر من القائمة</div>
+  <select id="D" class="select">
+    <option value="">اختر</option>
+    <option value="∠LMN">∠LMN</option> <!-- ✔ -->
+    <option value="∠AMC">∠AMC</option>
+    <option value="∠MNF">∠MNF</option>
+    <option value="∠ABC">∠ABC</option>
+  </select>
+</div>
+
+<!-- E -->
+<div class="q-card">
+  <div class="q-title">E) زاوية أكبر من القائمة</div>
+  <select id="E" class="select">
+    <option value="">اختر</option>
+    <option value="LKF">LKF</option> <!-- ✔ correct -->
+    <option value="LMN">LMN</option>
+    <option value="AMC">AMC</option>
+    <option value="ABC">ABC</option>
+  </select>
+</div>
+
+
+<div class="controls">
+  <button id="checkBtn" class="btn">تحقق</button>
+</div>
+<div id="feedback" class="note"></div>
+
+<div class="nav-row">
+  <button class="btn" onclick="location.href='example7.html'">رجوع</button>
+  <button class="btn" onclick="location.href='example9.html'">التالي</button>
+</div>
+
+</div>
+</main>
+</div>
+
+<script>
+const SESSION_KEY="timss_current_user";
+const PAGE_ID="example8";
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session) location.href="login.html";
+
+const STORAGE_KEY=session.type==="teacher"
+  ?"timss_progress_teacher"
+  :"timss_progress_"+session.id;
+
+function readProgress(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}
+function writeProgress(p){localStorage.setItem(STORAGE_KEY,JSON.stringify(p))}
+
+document.getElementById("checkBtn").onclick = () => {
+
+  const A = document.getElementById("A").value;
+  const B = document.getElementById("B").value;
+  const C = document.getElementById("C").value;
+  const D = document.getElementById("D").value;
+  const E = document.getElementById("E").value;
+
+  if(!A || !B || !C || !D || !E){
+    feedback.textContent = "اختر جميع الإجابات.";
+    return;
+  }
+
+  const correct = (
+    A === "LK" &&
+    B === "DE" &&
+    C === "∠ABC" &&
+    D === "∠LMN" &&
+    E === "LKF"
+  );
+
+  const p = readProgress();
+  p[PAGE_ID] = {
+    answered: true,
+    correct: correct,
+    details: { A, B, C, D, E },
+    timestamp: Date.now()
+  };
+  writeProgress(p);
+
+  feedback.textContent = "تم حفظ إجابتك.";
+  renderSidebar();
+};
+
+
+/* ===== SIDEBAR RENDER (RESTORED) ===== */
+const PAGE_LIST = [
+  "example1.html","example2.html","example3.html","example4.html",
+  "example5.html","example6.html","example7.html","example8.html",
+  "example9.html","example10.html","example11.html","example12.html"
+];
+
+function renderSidebar(){
+  const list = document.getElementById("progressList");
+  const summary = document.getElementById("progressSummary");
+  const data = readProgress();
+
+  list.innerHTML = "";
+  let done = 0;
+
+  PAGE_LIST.forEach((p,i)=>{
+    const id = "example"+(i+1);
+    const st = data[id];
+    const answered = st?.answered === true;
+
+    if(answered) done++;
+
+    const div = document.createElement("div");
+    div.className = "progress-item" + (answered ? " answered" : "");
+    div.innerHTML = `<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick = ()=> location.href = p;
+    list.appendChild(div);
+  });
+
+  summary.textContent = `${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+/* CALL IT */
+renderSidebar();
+
+
+</script>
+
+</body>
+</html>

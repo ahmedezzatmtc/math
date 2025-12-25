@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مثال ٦ — ما الرقم المفقود؟</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --radius:12px;
+  font-family:"Cairo", sans-serif;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--light);
+  color:#111;
+}
+
+.app{ display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+/* ======= SIDEBAR (UNIFIED WITH ALL EXAMPLES) ======= */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  padding:20px 16px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.sidebar h3{
+  margin:0 0 10px 0;
+  font-weight:700;
+  font-size:18px;
+}
+
+.progress-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.progress-item{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  user-select:none;
+  align-items:center;
+  font-size:14px;
+}
+
+.progress-item .bullet{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.4);
+}
+
+/* Always green when answered */
+.progress-item.answered .bullet{
+  background:var(--success);
+}
+
+.progress-summary{
+  margin-top:14px;
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;
+  font-weight:700;
+}
+
+.sidebar-divider{
+  width:100%;
+  height:1px;
+  background:rgba(255,255,255,0.3);
+  margin:8px 0;
+}
+
+.sidebar-btn{
+  width:100%;
+  text-align:center;
+  background:var(--blue);
+  color:white;
+  border:none;
+  padding:10px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+
+/* MAIN CONTENT */
+.content{
+  flex:1;
+  padding:28px;
+  display:block;
+}
+
+.card{
+  background:white;
+  padding:26px;
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.07);
+  max-width:750px;
+  margin:0 auto;
+  text-align:right;
+}
+
+.header h2{
+  margin:0 0 18px 0;
+  font-size:24px;
+  font-weight:800;
+}
+
+/* ARITHMETIC BLOCK */
+.arith{
+  display:block;
+  border:1px solid #e8edf4;
+  padding:18px 22px;
+  border-radius:12px;
+  background:#fff;
+  width:fit-content;
+  margin-right:0;
+  margin-left:auto;
+  box-shadow:0 6px 16px rgba(0,0,0,0.04);
+}
+
+.arith-row{
+  display:flex;
+  justify-content:flex-end;
+  gap:22px;
+  font-size:34px;
+  font-weight:800;
+}
+
+.minus-line{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:14px;
+  font-size:34px;
+  font-weight:900;
+  margin-top:6px;
+}
+
+.hr-line{
+  height:3px;
+  background:#111;
+  margin-top:12px;
+  border-radius:3px;
+}
+
+.result-row{
+  display:flex;
+  justify-content:flex-end;
+  gap:22px;
+  margin-top:10px;
+  font-size:34px;
+  font-weight:800;
+}
+
+/* SPLASH */
+.splash svg{
+  width:50px;
+  height:40px;
+  fill:#000;
+}
+
+/* STORY */
+.story{
+  margin-top:18px;
+  max-width:620px;
+  font-size:18px;
+  line-height:1.7;
+}
+
+/* ANSWERS */
+.answers{
+  margin-top:20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:flex-start;
+}
+
+.choice{
+  display:flex;
+  justify-content:flex-start;
+  gap:14px;
+  padding:12px 16px;
+  background:#fafcff;
+  border:1px solid #dde5f0;
+  border-radius:10px;
+  min-width:200px;
+  cursor:pointer;
+  font-size:18px;
+}
+.choice.selected{
+  background:#e6f0ff;
+  border-color:var(--blue);
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:24px;
+}
+
+.btn{
+  background:var(--blue);
+  color:white;
+  padding:12px 20px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.nav-row{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  margin-top:26px;
+  padding-top:18px;
+  border-top:2px solid #eef3fa;
+}
+
+.note{
+  margin-top:10px;
+  text-align:center;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+ <aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <nav id="progressList" class="progress-list"></nav>
+  <div id="progressSummary" class="progress-summary"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <button class="sidebar-btn" onclick="window.location.href='index.html'">
+    العودة إلى القائمة الرئيسية
+  </button>
+</aside>
+
+
+  <!-- MAIN AREA -->
+  <main class="content">
+    <div class="card">
+
+      <div class="header">
+        <h2>مثال ٦ — ما الرقم المفقود؟</h2>
+      </div>
+
+      <!-- ARITHMETIC BLOCK -->
+      <div class="arith">
+        <div class="arith-row">
+          <div>2</div><div>4</div><div>9</div>
+        </div>
+
+        <div class="minus-line">
+          <div>−</div>
+          <div>7</div>
+          <div class="splash">
+            <svg viewBox="0 0 64 48">
+              <path d="M52.6 22.7c0-3.8-3-6.9-6.7-6.9-0.9 0-1.8 0.2-2.6 0.6-1.6-4.2-5.8-6.8-10.6-5.9-4 0.8-7 3.9-7.9 7.6-3.9 0-7.1 3.1-7.1 6.9 0 3.9 3.2 6.9 7.1 6.9h24.8c3.7 0 6.7-3.1 6.7-6.9z"/>
+            </svg>
+          </div>
+          <div>5</div>
+        </div>
+
+        <div class="hr-line"></div>
+
+        <div class="result-row">
+          <div>5</div><div>1</div><div>4</div>
+        </div>
+      </div>
+
+      <!-- STORY -->
+      <div class="story">
+        قام محمد بعملية الطرح أعلاه خلال حل واجبه المنزلي،
+        لكنه سكب بعض العصير على ورقته ويتعذر عليه قراءة أحد الأرقام.
+        الإجابة <strong>415</strong> صحيحة.
+      </div>
+
+      <!-- ANSWERS -->
+      <div class="answers">
+        <div class="choice" data-value="1">(A) 1</div>
+        <div class="choice" data-value="2">(B) 2</div>
+        <div class="choice" data-value="3">(C) 3</div>
+        <div class="choice" data-value="4">(D) 4</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="checkBtn">تحقق</button>
+        <div class="note" id="feedback"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn" id="prevBtn">رجوع</button>
+        <button class="btn" id="nextBtn">التالي</button>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================
+     SESSION SYSTEM
+============================ */
+/* ========== SESSION & STORAGE (UNIFIED) ========== */
+const SESSION_KEY = "timss_current_user";
+const PAGE_ID = "example6";
+
+function readSession(){
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+  catch { return null; }
+}
+
+const session = readSession();
+if(!session || !session.type){
+  window.location.href = "login.html";
+}
+
+const isTeacher = session.type === "teacher";
+const studentId = isTeacher ? null : String(session.id);
+
+const STORAGE_KEY = isTeacher
+  ? "timss_progress_teacher"
+  : ("timss_progress_" + studentId);
+
+function readProgress(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+function writeProgress(obj){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+}
+
+/* ========== PAGE LIST ========== */
+const PAGE_LIST = [
+  "example1.html","example2.html","example3.html","example4.html",
+  "example5.html","example6.html","example7.html","example8.html",
+  "example9.html","example10.html","example11.html","example12.html"
+];
+
+/* ========== SIDEBAR (ALWAYS GREEN WHEN ANSWERED) ========== */
+function renderSidebar(){
+  const list = document.getElementById("progressList");
+  const summary = document.getElementById("progressSummary");
+  const data = readProgress();
+
+  list.innerHTML = "";
+  let done = 0;
+
+  PAGE_LIST.forEach((href, i)=>{
+    const id = "example" + (i+1);
+    const st = data[id];
+    const answered = !!(st && st.answered);
+
+    if(answered) done++;
+
+    let cls = "progress-item";
+    if(answered){
+      cls += " answered"; // always green
+    }
+
+    const row = document.createElement("div");
+    row.className = cls;
+    row.innerHTML = `<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    row.onclick = ()=> window.location.href = href;
+
+    list.appendChild(row);
+  });
+
+  summary.textContent = `${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+renderSidebar();
+
+/* ============================
+     ANSWER SELECTION
+============================ */
+let selected = null;
+document.querySelectorAll(".choice").forEach(c=>{
+  c.onclick = ()=>{
+    document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
+    c.classList.add("selected");
+    selected = c.dataset.value;
+    document.getElementById("feedback").textContent = "";
+    if(isTeacher) autoCheck();
+  };
+});
+
+/* ============================
+     TEACHER AUTO-CHECK
+============================ */
+const CORRECT = "2";
+function autoCheck(){
+  if(!selected) return;
+  let correct = (selected === CORRECT);
+  let pr = readProgress();
+  pr[PAGE_ID] = {
+    answered:true,
+    correct:correct,
+    answer:selected,
+    time:Date.now()
+  };
+  writeProgress(pr);
+  renderSidebar();
+  document.getElementById("feedback").textContent =
+    correct ? "✔ إجابة صحيحة" : "✖ إجابة خاطئة";
+}
+
+/* ============================
+     STUDENT CHECK BUTTON
+============================ */
+document.getElementById("checkBtn").onclick = ()=>{
+  if(!selected){
+    document.getElementById("feedback").textContent = "اختر إجابة أولاً.";
+    return;
+  }
+
+  let correct = (selected === CORRECT);
+  let pr = readProgress();
+  pr[PAGE_ID] = {
+    answered:true,
+    correct:correct,
+    answer:selected,
+    time:Date.now()
+  };
+  writeProgress(pr);
+  renderSidebar();
+
+  if(isTeacher){
+    autoCheck();
+  }else{
+    document.getElementById("feedback").textContent = "تم حفظ إجابتك.";
+  }
+};
+
+/* ============================
+     RESTORE ANSWER
+============================ */
+(function restore(){
+  let pr = readProgress();
+  if(pr[PAGE_ID]){
+    let ans = pr[PAGE_ID].answer;
+    let el = document.querySelector(`.choice[data-value="${ans}"]`);
+    if(el){
+      el.classList.add("selected");
+      selected = ans;
+    }
+    if(isTeacher) autoCheck();
+    else document.getElementById("feedback").textContent = "تم استرجاع إجابتك السابقة.";
+  }
+})();
+
+/* ============================
+     NAVIGATION
+============================ */
+const CURRENT_INDEX = 5; // example6 is index 5 in PAGE_LIST
+
+document.getElementById("prevBtn").onclick = ()=>{
+  window.location.href = PAGE_LIST[CURRENT_INDEX - 1];
+};
+document.getElementById("nextBtn").onclick = ()=>{
+  window.location.href = PAGE_LIST[CURRENT_INDEX + 1];
+};
+
+</script>
+</body>
+</html>

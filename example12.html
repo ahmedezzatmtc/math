@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مثال 12 — ارسم محاور التماثل</title>
+<style>
+:root{
+  --blue:#2176d2;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  color:#fff;
+  padding:18px;
+}
+.sidebar h3{margin:0 0 12px;font-size:18px}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+
+.progress-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.10);
+  cursor:pointer;
+}
+.progress-item .bullet{
+  width:14px;height:14px;border-radius:50%;
+  background:#9ca3af;
+}
+.progress-item.answered .bullet{
+  background:var(--success);
+}
+
+.progress-summary{
+  margin-top:16px;
+  padding:8px;
+  text-align:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:10px;
+  font-weight:700;
+}
+
+/* MAIN MENU BUTTON */
+.sidebar-divider{
+  width:100%;height:1px;
+  background:rgba(255,255,255,0.4);
+  margin:16px 0;
+}
+.sidebar-btn{
+  width:100%;padding:10px;text-align:center;
+  border-radius:8px;background:rgba(255,255,255,0.15);
+  cursor:pointer;font-weight:700;
+}
+.sidebar-btn:hover{background:rgba(255,255,255,0.25)}
+
+/* MAIN */
+.content{flex:1;padding:18px}
+.card{
+  max-width:1100px;margin:0 auto;background:#fff;
+  border-radius:12px;padding:20px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.06);
+  text-align:right;
+}
+.header h2{margin:0 0 12px;font-size:22px;font-weight:800}
+
+.demo-box{
+  background:#f1f7ff;border:1px solid #d4e5ff;
+  padding:15px;border-radius:12px;margin-bottom:20px;
+}
+.demo-title{font-weight:800;font-size:17px;margin-bottom:10px}
+.demo-svg{width:240px;height:150px;display:block;margin:0 auto}
+.demo-line{
+  stroke:#2176d2;stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:120;stroke-dashoffset:120;
+  animation:drawline 2.4s linear infinite;
+}
+@keyframes drawline{
+  0%{stroke-dashoffset:120;opacity:0}
+  10%{opacity:1}
+  50%{stroke-dashoffset:0;opacity:1}
+  90%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:120;opacity:0}
+}
+.demo-dot{animation:pulse 1.4s infinite ease-in-out}
+@keyframes pulse{
+  0%{transform:scale(1);fill:#fff}
+  50%{transform:scale(1.25);fill:#e3f1ff}
+  100%{transform:scale(1);fill:#fff}
+}
+
+.shapes-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-top:12px;
+}
+.shape-card{
+  background:#fbfeff;border-radius:10px;padding:10px;text-align:center;
+}
+.svg-area{width:300px;height:220px}
+.anchor{cursor:pointer;fill:#fff;stroke:#333;stroke-width:1.6}
+.anchor:hover{fill:#fff8e6}
+.anchor.selected{fill:#2176d2}
+.line-drawn{stroke:#2176d2;stroke-width:3;stroke-linecap:round}
+.shape-title{font-weight:700;margin-top:8px}
+
+.controls{
+  display:flex;justify-content:center;gap:10px;margin-top:20px;
+}
+.btn{
+  background:#2176d2;color:#fff;border:none;
+  padding:10px 16px;border-radius:10px;
+  cursor:pointer;font-size:15px;
+}
+.note{text-align:center;color:#777;margin-top:8px}
+
+.nav-row{
+  display:flex;justify-content:center;gap:16px;
+  margin-top:28px;padding-top:16px;
+  border-top:2px solid #eef3fa;
+}
+@media(max-width:980px){.shapes-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.shapes-grid{grid-template-columns:1fr}}
+
+
+.anchor-label{
+  font-size:11px;
+  font-weight:700;
+  fill:#111;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  pointer-events:none;
+}
+
+g .anchor.selected ~ .anchor-label{
+  fill:#fff;
+}
+
+
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <div id="progressList" class="progress-list"></div>
+  <div id="progressSummary" class="progress-summary"></div>
+
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-btn" onclick="location.href='index.html'">العودة إلى القائمة الرئيسية</div>
+</aside>
+
+<!-- MAIN -->
+<main class="content">
+  <div class="card">
+
+    <div class="header"><h2>مثال 12 — ارسم محاور التماثل للأشكال التالية</h2></div>
+
+    <div style="font-size:15px;margin-bottom:16px;line-height:1.7">
+      انقر على نقطتين خارج الشكل لرسم محور بينهما. يجب رسم جميع المحاور الصحيحة فقط.
+    </div>
+
+    <!-- DEMO -->
+    <div class="demo-box">
+      <div class="demo-title">مثال يوضح كيفية رسم محور التماثل</div>
+
+      <svg class="demo-svg" viewBox="0 0 200 140">
+        <rect x="40" y="30" width="120" height="80" rx="6" fill="#fefefe" stroke="#333"/>
+        <line x1="100" y1="20" x2="100" y2="120" class="demo-line"/>
+        <circle cx="100" cy="20"  r="7" fill="#fff" stroke="#333" class="demo-dot"/>
+        <circle cx="100" cy="120" r="7" fill="#fff" stroke="#333" class="demo-dot"/>
+      </svg>
+
+      <div class="demo-caption">اضغط على نقطتين خارج الشكل لرسم خط التماثل.</div>
+    </div>
+
+    <div class="shapes-grid" id="shapesGrid"></div>
+
+    <div class="controls">
+      <button id="clearBtn" class="btn">مسح جميع الخطوط</button>
+      <button id="checkBtn" class="btn">تحقق</button>
+    </div>
+
+    <div id="feedback" class="note"></div>
+
+    <div class="nav-row">
+      <button class="btn small" id="prevBtn">رجوع</button>
+      <button class="btn small" id="nextBtn">التالي</button>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script>
+/* ========= SESSION & STORAGE (same as 8–11) ========= */
+const SESSION_KEY = "timss_current_user";
+const PAGE_ID = "example12";
+
+function readSession(){
+  try{return JSON.parse(localStorage.getItem(SESSION_KEY));}
+  catch{return null;}
+}
+
+const session = readSession();
+if(!session){
+  window.location.href="login.html";
+}
+
+const isTeacher = session.type === "teacher";
+const studentId = isTeacher ? null : String(session.id);
+
+const STORAGE_KEY = isTeacher
+  ? "timss_progress_teacher"
+  : "timss_progress_" + studentId;
+
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");}
+  catch{return{}}
+}
+function writeProgress(o){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(o));
+}
+
+const PAGE_LIST=[
+ "example1.html","example2.html","example3.html","example4.html",
+ "example5.html","example6.html","example7.html","example8.html",
+ "example9.html","example10.html","example11.html","example12.html"
+];
+
+/* ========= SIDEBAR ========= */
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const sum=document.getElementById("progressSummary");
+  const data=readProgress();
+
+  list.innerHTML="";
+  let done=0;
+
+  PAGE_LIST.forEach((p,i)=>{
+    const id=`example${i+1}`;
+    const st=data[id];
+    const answered=st?.answered;
+
+    if(answered) done++;
+
+    const div=document.createElement("div");
+    div.className="progress-item"+(answered?" answered":"");
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>location.href=p;
+
+    list.appendChild(div);
+  });
+
+  sum.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+renderSidebar();
+
+/* ========= SHAPES & LOGIC (unchanged logic) ========= */
+function pk(a,b){return a<b?`${a}|${b}`:`${b}|${a}`;}
+
+const SHAPES=[ /* SAME AS YOUR ORIGINAL, UNCHANGED */ 
+{
+  id:"s1",title:"مستطيل عمودي",viewBox:[0,0,300,220],
+  svgInner:`<rect x="80" y="40" width="140" height="140" rx="6" fill="#d5d5d5" stroke="#333"/>`,
+  anchors:[
+    {id:"s1_p1",x:150,y:20},{id:"s1_p2",x:150,y:200},
+    {id:"s1_p3",x:60,y:110},{id:"s1_p4",x:240,y:110},
+    {id:"s1_p5",x:60,y:20},{id:"s1_p6",x:240,y:20},
+    {id:"s1_p7",x:60,y:200},{id:"s1_p8",x:240,y:200}
+  ],
+  correctPairs:[["s1_p1","s1_p2"],["s1_p3","s1_p4"]]
+},
+{
+  id:"s2",title:"مستطيل أفقي",viewBox:[0,0,300,220],
+  svgInner:`<rect x="30" y="60" width="240" height="100" rx="6" fill="#eadfff" stroke="#333"/>`,
+  anchors:[
+    {id:"s2_p1",x:150,y:30},{id:"s2_p2",x:150,y:200},
+    {id:"s2_p3",x:10,y:110},{id:"s2_p4",x:290,y:110},
+    {id:"s2_p5",x:10,y:50},{id:"s2_p6",x:290,y:50},
+    {id:"s2_p7",x:10,y:170},{id:"s2_p8",x:290,y:170}
+  ],
+  correctPairs:[["s2_p1","s2_p2"],["s2_p3","s2_p4"]]
+},
+{
+  id:"s3",title:"قلب",viewBox:[0,0,300,220],
+  svgInner:`<path d="M150 36 C170 4 210 18 222 46 C238 86 190 122 150 170 C110 122 62 86 78 46 C90 18 130 4 150 36 Z" fill="#f0628a" stroke="#a01f57"/>`,
+  anchors:[
+    {id:"s3_p1",x:150,y:10},{id:"s3_p2",x:150,y:200},
+    {id:"s3_p3",x:60,y:90},{id:"s3_p4",x:240,y:90}
+  ],
+  correctPairs:[["s3_p1","s3_p2"]]
+},
+{
+  id:"s4",title:"مثلث",viewBox:[0,0,300,220],
+  svgInner:`<polygon points="150,26 250,180 50,180" fill="#7aa04a" stroke="#1a5d1a"/>`,
+  anchors:[
+    {id:"s4_p1",x:150,y:10},{id:"s4_p2",x:270,y:180},
+    {id:"s4_p3",x:30,y:180},{id:"s4_p4",x:150,y:200}
+  ],
+  correctPairs:[["s4_p1","s4_p4"]]
+},
+{
+  id:"s5",title:"بيضاوي",viewBox:[0,0,300,220],
+  svgInner:`<ellipse cx="150" cy="110" rx="90" ry="50" fill="#5f90da" stroke="#123"/>`,
+  anchors:[
+    {id:"s5_p1",x:150,y:30},{id:"s5_p2",x:150,y:190},
+    {id:"s5_p3",x:50,y:110},{id:"s5_p4",x:250,y:110}
+  ],
+  correctPairs:[["s5_p1","s5_p2"],["s5_p3","s5_p4"]]
+}
+];
+
+/* (All drawing logic unchanged from your original) */
+
+const drawnByShape={};
+let firstSelected=null;
+const allDrawn=new Set();
+const grid=document.getElementById('shapesGrid');
+
+SHAPES.forEach(shape=>{
+  drawnByShape[shape.id]=new Set();
+
+  const card=document.createElement('div');
+  card.className='shape-card';
+
+  const svgns="http://www.w3.org/2000/svg";
+  const svgEl=document.createElementNS(svgns,'svg');
+  svgEl.setAttribute('viewBox',shape.viewBox.join(' '));
+  svgEl.classList.add('svg-area');
+  svgEl.innerHTML=shape.svgInner;
+
+  const linesLayer=document.createElementNS(svgns,'g');
+  linesLayer.classList.add('lines-layer');
+  svgEl.appendChild(linesLayer);
+
+  const anchorsGroup=document.createElementNS(svgns,'g');
+  anchorsGroup.classList.add('anchors');
+  svgEl.appendChild(anchorsGroup);
+
+  
+  shape.anchors.forEach(pt=>{
+  const g = document.createElementNS(svgns,'g');
+
+  const c = document.createElementNS(svgns,'circle');
+  c.setAttribute('cx', pt.x);
+  c.setAttribute('cy', pt.y);
+  c.setAttribute('r', 8);
+  c.classList.add('anchor');
+  c.dataset.anchorId = pt.id;
+
+  const label = document.createElementNS(svgns,'text');
+  label.setAttribute('x', pt.x);
+  label.setAttribute('y', pt.y);
+  label.textContent = String.fromCharCode(65 + shape.anchors.indexOf(pt));
+  label.classList.add('anchor-label');
+
+  g.appendChild(c);
+  g.appendChild(label);
+
+  g.onclick = (ev) => {
+    ev.stopPropagation();
+    handleAnchorClick(shape.id, pt.id, svgEl, shape);
+  };
+
+  anchorsGroup.appendChild(g);
+});
+
+
+  const title=document.createElement('div');
+  title.className='shape-title';
+  title.textContent=shape.title;
+
+  card.appendChild(svgEl);
+  card.appendChild(title);
+  grid.appendChild(card);
+});
+
+function highlightAnchor(svgEl,anchorId,on){
+  svgEl.querySelectorAll('.anchor').forEach(c=>{
+    if(c.dataset.anchorId===anchorId) c.classList.toggle('selected',on);
+  });
+}
+
+function drawLineBetween(svgEl,shapeId,aId,bId,shapeDef){
+  const svgns="http://www.w3.org/2000/svg";
+  const pa=shapeDef.anchors.find(p=>p.id===aId);
+  const pb=shapeDef.anchors.find(p=>p.id===bId);
+  if(!pa || !pb) return;
+
+  const g=svgEl.querySelector('.lines-layer');
+  const line=document.createElementNS(svgns,'line');
+  line.setAttribute('x1',pa.x);
+  line.setAttribute('y1',pa.y);
+  line.setAttribute('x2',pb.x);
+  line.setAttribute('y2',pb.y);
+  line.classList.add('line-drawn');
+
+  const key=pk(aId,bId);
+  line.dataset.pairKey=`${shapeId}|${key}`;
+
+  line.onclick=(e)=>{
+    e.stopPropagation();
+    drawnByShape[shapeId].delete(key);
+    allDrawn.delete(`${shapeId}|${key}`);
+    line.remove();
+  };
+
+  g.appendChild(line);
+}
+
+function removeLine(svgEl,shapeId,key){
+  svgEl.querySelectorAll('line.line-drawn').forEach(l=>{
+    if(l.dataset.pairKey===`${shapeId}|${key}`) l.remove();
+  });
+}
+
+function handleAnchorClick(shapeId,anchorId,svgEl,shapeDef){
+  if(!firstSelected){
+    firstSelected={shapeId,anchorId,svgEl,shapeDef};
+    highlightAnchor(svgEl,anchorId,true);
+    return;
+  }
+
+  if(firstSelected.shapeId!==shapeId){
+    highlightAnchor(firstSelected.svgEl,firstSelected.anchorId,false);
+    firstSelected={shapeId,anchorId,svgEl,shapeDef};
+    highlightAnchor(svgEl,anchorId,true);
+    return;
+  }
+
+  if(firstSelected.anchorId===anchorId){
+    highlightAnchor(svgEl,anchorId,false);
+    firstSelected=null;
+    return;
+  }
+
+  const a=firstSelected.anchorId;
+  const b=anchorId;
+  const key=pk(a,b);
+  const set=drawnByShape[shapeId];
+
+  if(set.has(key)){
+    removeLine(svgEl,shapeId,key);
+    set.delete(key);
+    allDrawn.delete(`${shapeId}|${key}`);
+  } else {
+    drawLineBetween(svgEl,shapeId,a,b,shapeDef);
+    set.add(key);
+    allDrawn.add(`${shapeId}|${key}`);
+  }
+
+  highlightAnchor(firstSelected.svgEl,firstSelected.anchorId,false);
+  firstSelected=null;
+}
+
+/* CLEAR */
+clearBtn.onclick=()=>{
+  document.querySelectorAll('line.line-drawn').forEach(l=>l.remove());
+  Object.keys(drawnByShape).forEach(k=>drawnByShape[k].clear());
+  allDrawn.clear();
+  firstSelected=null;
+  document.querySelectorAll('.anchor.selected').forEach(c=>c.classList.remove('selected'));
+  feedback.textContent="";
+};
+
+
+
+
+/* CORRECT MAP */
+const CORRECT_MAP={};
+SHAPES.forEach(s=>{
+  const set=new Set();
+  s.correctPairs.forEach(p=>set.add(pk(p[0],p[1])));
+  CORRECT_MAP[s.id]=set;
+});
+
+/* CHECK */
+checkBtn.onclick=()=>{
+  let ok=true;
+
+  SHAPES.forEach(s=>{
+    const drawn=drawnByShape[s.id];
+    const correct=CORRECT_MAP[s.id];
+
+    if(drawn.size!==correct.size || [...drawn].some(k=>!correct.has(k))) ok=false;
+  });
+
+  const pr=readProgress();
+  pr[PAGE_ID]={
+    answered:true,
+    correct:ok,
+    details:Object.fromEntries(
+      SHAPES.map(s=>[s.id,[...drawnByShape[s.id]]])
+    ),
+    timestamp:Date.now()
+  };
+  writeProgress(pr);
+
+  feedback.textContent="تم حفظ إجاباتك.";
+  renderSidebar();
+};
+
+/* RESTORE */
+(function(){
+  const pr=readProgress()[PAGE_ID];
+  if(!pr || !pr.details) return;
+
+  SHAPES.forEach((shape,idx)=>{
+    const svgEl=document.querySelectorAll('.svg-area')[idx];
+    const arr=pr.details[shape.id]||[];
+
+    arr.forEach(k=>{
+      const [a,b]=k.split('|');
+      if(!drawnByShape[shape.id].has(k)){
+        drawLineBetween(svgEl,shape.id,a,b,shape);
+        drawnByShape[shape.id].add(k);
+        allDrawn.add(`${shape.id}|${k}`);
+      }
+    });
+  });
+
+  if(pr.answered) feedback.textContent="تم استرجاع إجابتك السابقة.";
+})();
+
+/* NAVIGATION */
+prevBtn.onclick=()=>location.href="example11.html";
+nextBtn.onclick=()=>location.href="index.html";
+</script>
+
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>لوحة تحكم المعلم</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --radius:12px;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;
+  background:linear-gradient(180deg,var(--blue),var(--blue-deep));
+  color:#fff;
+  padding:18px;
+}
+.sidebar h3{margin:0 0 14px;font-size:18px}
+.sidebar-btn{
+  margin-top:8px;
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:700;
+}
+.sidebar-btn:hover{background:rgba(255,255,255,0.25)}
+
+/* MAIN */
+.content{flex:1;padding:24px}
+.card{
+  background:#fff;
+  border-radius:12px;
+  padding:22px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.06);
+  margin-bottom:18px;
+}
+.header{
+  display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+.header h2{margin:0;font-size:22px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{border:1px solid #e5edf9;padding:10px;text-align:center;font-size:14px}
+th{background:#f1f7ff}
+
+/* FORMS */
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+input{
+  padding:8px 10px;border-radius:8px;
+  border:1px solid #ccd6e2;font-size:14px
+}
+.btn{
+  background:var(--blue);color:#fff;
+  padding:8px 14px;border:none;border-radius:8px;
+  cursor:pointer;font-size:14px
+}
+.btn.secondary{background:#e5edf9;color:#111}
+
+.ok{color:var(--success);font-weight:700}
+.bad{color:var(--danger);font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <h3>لوحة المعلم</h3>
+  <div class="sidebar-btn" onclick="location.href='index.html'">العودة للمنصة</div>
+  <div class="sidebar-btn" onclick="logout()">تسجيل الخروج</div>
+</aside>
+
+<!-- MAIN -->
+<main class="content">
+
+<!-- STUDENTS MANAGEMENT -->
+<div class="card">
+  <div class="header"><h2>إدارة الطلاب</h2></div>
+
+  <table id="studentsTable">
+    <thead>
+      <tr>
+        <th>رقم الطالب</th>
+        <th>الاسم</th>
+        <th>كلمة المرور</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="form-row">
+    <input id="newId" type="number" placeholder="رقم جديد">
+    <input id="newName" type="text" placeholder="اسم الطالب">
+    <input id="newPass" type="text" placeholder="كلمة المرور">
+    <button class="btn" onclick="addStudent()">إضافة طالب</button>
+  </div>
+</div>
+
+<!-- RESULTS SUMMARY -->
+<div class="card">
+  <div class="header"><h2>نتائج الطلاب</h2></div>
+
+  <table id="resultsTable">
+    <thead>
+      <tr>
+        <th>الطالب</th>
+        <th>عدد الأمثلة المحلولة</th>
+        <th>الإجابات الصحيحة</th>
+        <th>النسبة</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- TEACHER PASSWORD -->
+<div class="card">
+  <div class="header"><h2>تغيير كلمة مرور المعلم</h2></div>
+
+  <div class="form-row">
+    <input id="oldTeacherPass" type="text" placeholder="كلمة المرور الحالية">
+    <input id="newTeacherPass" type="text" placeholder="كلمة المرور الجديدة">
+    <input id="confirmTeacherPass" type="text" placeholder="تأكيد كلمة المرور">
+    <button class="btn" onclick="changeTeacherPassword()">حفظ</button>
+  </div>
+
+  <div id="teacherPassStatus" class="small"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ===== AUTH ===== */
+const SESSION_KEY="timss_current_user";
+const USERS_KEY="timss_users";
+
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session || session.type!=="teacher") location.href="login.html";
+
+/* ===== HELPERS ===== */
+function loadUsers(){return JSON.parse(localStorage.getItem(USERS_KEY)||"{\"students\":{},\"teacher\":{}}")}
+function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u))}
+function loadProgress(id){return JSON.parse(localStorage.getItem("timss_progress_"+id)||"{}")}
+
+/* ===== STUDENTS ===== */
+const studentsBody=document.querySelector("#studentsTable tbody");
+
+function renderStudents(){
+  const users=loadUsers();
+  studentsBody.innerHTML="";
+  Object.keys(users.students).forEach(id=>{
+    const st=users.students[id];
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${id}</td>
+      <td><input value="${st.name||""}" onchange="updateName('${id}',this.value)"></td>
+      <td><input value="${st.password}" onchange="updatePass('${id}',this.value)"></td>
+      <td><button class="btn secondary" onclick="removeStudent('${id}')">حذف</button></td>
+    `;
+    studentsBody.appendChild(tr);
+  });
+}
+
+function addStudent(){
+  const id=newId.value.trim();
+  if(!id) return alert("أدخل رقم الطالب");
+  const users=loadUsers();
+  if(users.students[id]) return alert("الطالب موجود بالفعل");
+  users.students[id]={password:newPass.value||"123456",name:newName.value||""};
+  saveUsers(users);
+  renderStudents();
+}
+
+function updateName(id,val){const u=loadUsers();u.students[id].name=val;saveUsers(u)}
+function updatePass(id,val){const u=loadUsers();u.students[id].password=val;saveUsers(u)}
+
+function removeStudent(id){
+  if(!confirm("حذف الطالب؟")) return;
+  const u=loadUsers();
+  delete u.students[id];
+  saveUsers(u);
+  localStorage.removeItem("timss_progress_"+id);
+  renderStudents();
+}
+
+/* ===== RESULTS ===== */
+const resultsBody=document.querySelector("#resultsTable tbody");
+const PAGES=12;
+
+function renderResults(){
+  const users=loadUsers();
+  resultsBody.innerHTML="";
+  Object.keys(users.students).forEach(id=>{
+    const pr=loadProgress(id);
+    let answered=0,correct=0;
+    for(let i=1;i<=PAGES;i++){
+      const st=pr["example"+i];
+      if(st?.answered){answered++; if(st.correct) correct++;}
+    }
+    const percent=answered?Math.round((correct/answered)*100):0;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${users.students[id].name||"الطالب "+id}</td>
+      <td>${answered}</td>
+      <td>${correct}</td>
+      <td>${percent}%</td>
+    `;
+    resultsBody.appendChild(tr);
+  });
+}
+
+/* ===== TEACHER PASSWORD ===== */
+function changeTeacherPassword(){
+  const oldP=oldTeacherPass.value.trim();
+  const newP=newTeacherPass.value.trim();
+  const conf=confirmTeacherPass.value.trim();
+  const st=document.getElementById("teacherPassStatus");
+  st.textContent=""; st.className="small";
+
+  const users=loadUsers();
+  if(users.teacher?.password!==oldP){
+    st.textContent="كلمة المرور الحالية غير صحيحة."; st.classList.add("bad"); return;
+  }
+  if(newP.length<4){st.textContent="كلمة المرور قصيرة."; st.classList.add("bad"); return;}
+  if(newP!==conf){st.textContent="كلمتا المرور غير متطابقتين."; st.classList.add("bad"); return;}
+
+  users.teacher.password=newP;
+  saveUsers(users);
+  oldTeacherPass.value=newTeacherPass.value=confirmTeacherPass.value="";
+  st.textContent="تم تغيير كلمة المرور بنجاح."; st.classList.add("ok");
+}
+
+/* ===== LOGOUT ===== */
+function logout(){
+  localStorage.removeItem(SESSION_KEY);
+  location.href="login.html";
+}
+
+renderStudents();
+renderResults();
+</script>
+</body>
+</html>

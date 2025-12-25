@@ -1,0 +1,167 @@
+<!doctype html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال 1 — أنشطة الرياضيات</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --card-shadow:0 8px 20px rgba(0,0,0,0.08);
+  --card-radius:12px;
+  font-family:"Cairo", sans-serif;
+}
+html,body{margin:0;padding:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:linear-gradient(180deg,var(--blue),#155a9a);
+  padding:20px 16px;color:#fff;display:flex;flex-direction:column;gap:14px
+}
+.sidebar h3{margin:0;font-size:18px}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{
+  display:flex;gap:10px;padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.08);cursor:pointer;align-items:center
+}
+.progress-item .bullet{
+  width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,0.4)
+}
+.progress-item.answered .bullet{background:var(--success)}
+.progress-summary{
+  padding:10px;text-align:center;background:rgba(255,255,255,0.07);
+  border-radius:8px;font-weight:700;font-size:14px
+}
+.sidebar-divider{height:1px;background:rgba(255,255,255,0.3);margin:8px 0}
+.btn{background:var(--blue);color:#fff;padding:12px 18px;border:none;border-radius:10px;cursor:pointer}
+.btn.small{padding:10px 14px;font-size:14px}
+.content{flex:1;padding:28px}
+.activity-wrap{
+  max-width:850px;margin:auto;background:#fff;padding:24px;
+  border-radius:var(--card-radius);box-shadow:var(--card-shadow)
+}
+.activity-header h2{margin:0;font-size:24px}
+.instruction{background:#e9f2ff;padding:14px;border-radius:10px;margin:18px 0;line-height:1.7}
+.cards-row,.drop-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.draggable{
+  width:80px;height:80px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:700;box-shadow:var(--card-shadow);cursor:grab;
+  border:2px solid rgba(0,0,0,0.08);user-select:none
+}
+.draggable.inbox{cursor:default;border:none;box-shadow:none}
+.drop-box{
+  width:90px;height:90px;border:2px dashed #d0d0d0;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;background:#fafcff
+}
+.drop-box.filled{border-style:solid;transform:translateY(-3px);box-shadow:var(--card-shadow)}
+.hint{text-align:center;margin-top:10px;font-weight:700}
+.navigation-section{
+  margin-top:40px;padding-top:20px;border-top:2px solid #dbe4f0;
+  display:flex;justify-content:center;gap:20px
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <nav id="progressList" class="progress-list"></nav>
+  <div id="progressSummary" class="progress-summary"></div>
+  <div class="sidebar-divider"></div>
+  <button class="btn" onclick="location.href='index.html'">العودة إلى القائمة الرئيسية</button>
+</aside>
+<main class="content">
+  <div class="activity-wrap">
+    <div class="activity-header"><h2>مثال 1: كوِّن أصغر عدد</h2></div>
+    <div class="instruction">اسحب البطاقات وضعها في المربعات لتكوين أصغر عدد ممكن باستخدام الأرقام المعطاة.</div>
+    <div class="cards-row" id="cardsRow"></div>
+    <div class="drop-row" id="dropRow">
+      <div class="drop-box"></div>
+      <div class="drop-box"></div>
+      <div class="drop-box"></div>
+      <div class="drop-box"></div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button id="checkBtn" class="btn">تحقق</button>
+      <div id="feedback" class="hint"></div>
+    </div>
+    <div class="navigation-section">
+      <button id="prevBtn" class="btn small">رجوع</button>
+      <button id="nextBtn" class="btn small">التالي</button>
+      <button id="closeBtn" class="btn small" style="display:none">إغلاق</button>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+const SESSION_KEY="timss_current_user";
+const PAGE_ID="example1";
+const PAGE_LIST=["example1.html","example2.html","example3.html","example4.html","example5.html","example6.html","example7.html","example8.html","example9.html","example10.html","example11.html","example12.html"];
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session) location.href="login.html";
+const isTeacher=session.type==="teacher";
+const studentId=isTeacher?null:String(session.id);
+const STORAGE_KEY=isTeacher?"timss_progress_teacher":"timss_progress_"+studentId;
+function readProgress(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}
+function writeProgress(p){localStorage.setItem(STORAGE_KEY,JSON.stringify(p))}
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const sum=document.getElementById("progressSummary");
+  const data=readProgress();list.innerHTML="";let done=0;
+  PAGE_LIST.forEach((p,i)=>{
+    const id="example"+(i+1);const d=data[id];if(d?.answered) done++;
+    const div=document.createElement("div");
+    div.className="progress-item"+(d?.answered?" answered":"");
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>location.href=p;list.appendChild(div);
+  });
+  sum.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+const DIGIT_COUNT=4;
+const SESSION_DIGITS_KEY=PAGE_ID+"_digits_session";
+let DIGITS=[];
+const sessionDigits=sessionStorage.getItem(SESSION_DIGITS_KEY);
+if(sessionDigits){DIGITS=JSON.parse(sessionDigits);}else{
+  const s=new Set();while(s.size<DIGIT_COUNT) s.add(Math.floor(Math.random()*9)+1);
+  DIGITS=[...s];sessionStorage.setItem(SESSION_DIGITS_KEY,JSON.stringify(DIGITS));
+}
+function pastel(){return `hsl(${Math.random()*360} 70% 85%)`}
+function createCards(){
+  const row=document.getElementById("cardsRow");row.innerHTML="";
+  DIGITS.forEach((d,i)=>{
+    const el=document.createElement("div");el.className="draggable";
+    el.textContent=d;el.dataset.index=i;el.dataset.value=d;
+    el.style.background=pastel();el.draggable=!isTeacher;
+    el.ondragstart=e=>e.dataTransfer.setData("idx",i);row.appendChild(el);
+  });
+}
+const boxes=[...document.querySelectorAll(".drop-box")];
+boxes.forEach(b=>{b.ondragover=e=>e.preventDefault();b.ondrop=e=>{if(isTeacher) return;place(e.dataTransfer.getData("idx"),b);};});
+function place(idx,box){
+  const card=document.querySelector(`.draggable[data-index="${idx}"]`);if(!card) return;
+  card.style.visibility="hidden";box.innerHTML=`<div class="draggable inbox">${card.dataset.value}</div>`;
+  box.dataset.val=card.dataset.value;box.dataset.card=idx;box.classList.add("filled");
+}
+function getAnswer(){return [...boxes].reverse().map(b=>b.dataset.val||"").join("");}
+checkBtn.onclick=()=>{
+  if(isTeacher) return;const ans=getAnswer();
+  if(ans.length<4){feedback.textContent="املأ جميع المربعات";feedback.style.color="var(--danger)";return;}
+  const correct=[...DIGITS].sort((a,b)=>a-b).join("");
+  const progress=readProgress();progress[PAGE_ID]={digits:DIGITS.slice(),answered:true,correct:ans===correct,answer:ans,timestamp:Date.now()};
+  writeProgress(progress);feedback.textContent="تم تسجيل إجابتك";feedback.style.color="var(--muted)";renderSidebar();
+};
+if(isTeacher){checkBtn.style.display="none";closeBtn.style.display="inline-block";const p=readProgress()[PAGE_ID];feedback.textContent=p?.correct?"✔ إجابة صحيحة":"✖ إجابة خاطئة";feedback.style.color=p?.correct?"var(--success)":"var(--danger)";}
+prevBtn.onclick=()=>location.href="index.html";
+nextBtn.onclick=()=>location.href="example2.html";
+closeBtn.onclick=()=>location.href="result.html";
+createCards();renderSidebar();
+</script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!doctype html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>النتائج — تقرير الطلاب</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  color:#fff;
+  padding:18px;
+}
+.sidebar h3{margin:0 0 12px;font-size:18px}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.1);
+}
+.progress-item .bullet{
+  width:14px;height:14px;border-radius:50%;
+  background:#9ca3af;
+}
+.progress-item.correct .bullet{background:var(--success)}
+.progress-item.wrong .bullet{background:var(--danger)}
+.progress-summary{
+  margin-top:12px;padding:8px;text-align:center;
+  background:rgba(255,255,255,0.15);
+  border-radius:8px;font-weight:700
+}
+.sidebar-divider{height:1px;background:rgba(255,255,255,0.3);margin:10px 0}
+.btn{
+  background:var(--blue);color:#fff;
+  padding:10px 14px;border:none;border-radius:8px;
+  cursor:pointer;width:100%;margin-top:6px
+}
+.btn.secondary{background:#e5edf9;color:#111827}
+
+/* MAIN */
+.content{flex:1;padding:24px}
+.card{
+  max-width:1000px;margin:auto;background:#fff;
+  border-radius:12px;padding:22px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.06)
+}
+.header{
+  display:flex;justify-content:space-between;align-items:center;gap:16px
+}
+.header h2{margin:0;font-size:22px}
+.summary-box{
+  background:#f8fbff;border:1px solid #dceefe;
+  padding:12px;border-radius:10px;display:flex;gap:14px
+}
+
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{
+  border:1px solid #e6eef9;
+  padding:10px;text-align:center;font-size:15px
+}
+th{background:#f1f7ff}
+.ok{color:var(--success);font-weight:800}
+.bad{color:var(--danger);font-weight:800}
+.small{font-size:13px;color:#555}
+
+.controls{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.select{
+  padding:8px 10px;border-radius:8px;border:1px solid #ccd6e2;
+  font-size:14px
+}
+
+.answer-box{
+  text-align:right;
+  line-height:1.6;
+  font-size:14px;
+}
+
+.answer-title{
+  font-weight:700;
+  margin-top:4px;
+}
+
+.answer-item{
+  margin-right:14px;
+  color:#374151;
+}
+
+.answer-sep{
+  margin:6px 0;
+  height:1px;
+  background:#e5e7eb;
+}
+
+
+
+</style>
+
+</head>
+<body>
+<div class="app">
+
+
+  
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+  <h3>تقدم الطالب</h3>
+  <div id="progressList" class="progress-list"></div>
+  <div id="progressSummary" class="progress-summary"></div>
+ <div class="sidebar-divider"></div>
+
+<button class="btn" onclick="location.href='teacher.html'">
+  صفحة التحكم
+</button>
+
+<button id="logoutBtn_sidebar" class="btn secondary">
+  تسجيل الخروج
+</button>
+
+</aside>
+
+<!-- MAIN -->
+
+<main class="content">
+  <div class="card">
+
+```
+<div class="header">
+  <h2>تقرير النتائج</h2>
+  <div class="summary-box">
+    <div id="scoreText">الدرجة: -</div>
+    <div id="percentText" class="small">النسبة: -</div>
+  </div>
+</div>
+
+<div style="margin:14px 0">
+  <select id="studentSelect" class="select"></select>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>المثال</th>
+      <th>إجابة الطالب</th>
+      <th>الإجابة الصحيحة</th>
+      <th>النتيجة</th>
+    </tr>
+  </thead>
+  <tbody id="resultsBody"></tbody>
+</table>
+
+<div class="controls">
+  <button class="btn" onclick="location.href='teacher.html'">العودة</button>
+</div>
+```
+
+  </div>
+</main>
+</div>
+
+<script>
+/* AUTH */
+const SESSION_KEY="timss_current_user";
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session || session.type!=="teacher") location.href="login.html";
+
+/* CONSTANTS */
+const PAGES=[
+ "example1","example2","example3","example4","example5","example6",
+ "example7","example8","example9","example10","example11","example12"
+];
+const USERS_KEY="timss_users";
+const CORRECT_EX6 = "2";
+const CORRECT_EX7 = 5;
+
+/* ===== CORRECT ANSWERS — EXAMPLE 8 ===== */
+const CORRECT_EX8 = {
+  A: "LK",
+  B: "DE",
+  C: "∠ABC",
+  D: "∠LMN",
+  E: "∠LKF"
+};
+
+/* ===== CORRECT ANSWERS — EXAMPLE 10 ===== */
+const CORRECT_EX10 = {
+  a: 50,
+  b: 150,
+  c: 50,
+  d: 9
+};
+
+
+/* ===== CORRECT ANSWERS — EXAMPLE 11 ===== */
+const CORRECT_EX11 = {
+  gWith: 1,
+  gWithout: 2,
+  bWith: 1,
+  bWithout: 1
+};
+
+
+/* HELPERS */
+function loadUsers(){return JSON.parse(localStorage.getItem(USERS_KEY)||"{\"students\":{}}")}
+function loadProgress(id){return JSON.parse(localStorage.getItem("timss_progress_"+id)||"{}")}
+function correctAnswerForExample1(d){return d.slice().sort((a,b)=>a-b).join("")}
+
+/* UI */
+const studentSelect=document.getElementById("studentSelect");
+const resultsBody=document.getElementById("resultsBody");
+
+
+
+function buildSummary(ev){
+  const f = ev.answers;
+  return {
+    student:
+      `الأشكال المختارة: ${ev.pair.join(" و ")}\n` +
+      `الكسور:\n` +
+      `1: ${f["1"].num}/${f["1"].den} ، ` +
+      `2: ${f["2"].num}/${f["2"].den} ، ` +
+      `3: ${f["3"].num}/${f["3"].den} ، ` +
+      `4: ${f["4"].num}/${f["4"].den}`,
+
+    correct:
+      `الأشكال المتساوية: 1 و 3\n` +
+      `الكسور الصحيحة:\n` +
+      `1: 2/4 ، 2: 1/3 ، 3: 3/6 ، 4: 6/8`
+  };
+}
+
+
+
+
+/* SIDEBAR */
+function renderSidebar(progress){
+  const list=document.getElementById("progressList");
+  const sum=document.getElementById("progressSummary");
+  list.innerHTML="";let done=0;
+  PAGES.forEach((id,i)=>{
+    const st=progress[id];
+    const div=document.createElement("div");
+    div.className="progress-item";
+    if(st?.answered){div.classList.add(st.correct?"correct":"wrong");done++;}
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    list.appendChild(div);
+  });
+  sum.textContent=`${done} / ${PAGES.length} مكتملة`;
+}
+
+/* RESULTS */
+function renderResults(studentId){
+  const progress = loadProgress(studentId);
+  resultsBody.innerHTML = "";
+  let correctCount = 0;
+
+  PAGES.forEach((id, i) => {
+    const st = progress[id];
+    const answered = st?.answered;
+    const correct = st?.correct === true;
+    if (correct) correctCount++;
+
+    let studentAns = "—";
+    let correctAns = "—";
+
+    /* ===== Example 1 ===== */
+    if (id === "example1") {
+      if (st?.answer) studentAns = st.answer;
+      if (st?.digits) correctAns = correctAnswerForExample1(st.digits);
+    }
+
+    /* ===== Example 2 (FIXED A DISPLAY) ===== */
+    if (id === "example2" && st?.answered) {
+
+      const suadNum   = [...st.suad].reverse().join("");
+      const maryamNum = [...st.maryam].reverse().join("");
+
+      const correctGirl =
+        parseInt(suadNum) > parseInt(maryamNum) ? "suad" : "maryam";
+
+      const correctANumber =
+        correctGirl === "suad" ? suadNum : maryamNum;
+
+      const biggest = Math.max(parseInt(suadNum), parseInt(maryamNum));
+
+     studentAns = `
+  <div class="answer-box">
+    <div class="answer-title">• سؤال أ</div>
+    <div class="answer-item">${st.A_value ?? "—"}</div>
+
+    <div class="answer-sep"></div>
+
+    <div class="answer-title">• سؤال ب</div>
+    <div class="answer-item">${st.B ?? "—"}</div>
+  </div>
+`;
+
+correctAns = `
+  <div class="answer-box">
+    <div class="answer-title">• سؤال أ</div>
+    <div class="answer-item">${correctANumber}</div>
+
+    <div class="answer-sep"></div>
+
+    <div class="answer-title">• سؤال ب</div>
+    <div class="answer-item">أي عدد أكبر من ${biggest}</div>
+  </div>
+`;
+
+    }
+
+    if(id==="example3"){
+  studentAns = st.answer;
+  correctAns = st.correctAnswer;
+}
+
+/* ===== Example 4 ===== */
+if (id === "example4" && st?.answered) {
+  studentAns = st.answer ?? "—";
+  correctAns = st.correctAnswer ?? "—";
+}
+
+/* ===== Example 5 ===== */
+if (id === "example5" && st?.answered) {
+  studentAns = `
+  <div class="answer-box">
+    <div class="answer-title">• إجابة الطالب</div>
+    ${st.answer.split("\n").map(l=>`<div class="answer-item">${l}</div>`).join("")}
+  </div>
+`;
+
+correctAns = `
+  <div class="answer-box">
+    <div class="answer-title">• الإجابة الصحيحة</div>
+    ${st.correctAnswer.split("\n").map(l=>`<div class="answer-item">${l}</div>`).join("")}
+  </div>
+`;
+
+}
+
+/* ===== Example 6 ===== */
+if (id === "example6" && st?.answered) {
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• الرقم المختار</div>
+      <div class="answer-item">${st.answer ?? "—"}</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• الرقم الصحيح</div>
+      <div class="answer-item">${CORRECT_EX6}</div>
+    </div>
+  `;
+}
+
+/* ===== Example 7 ===== */
+if (id === "example7" && st?.answered) {
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• عدد البلاط</div>
+      <div class="answer-item">${st.answer ?? "—"}</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• العدد الصحيح</div>
+      <div class="answer-item">${CORRECT_EX7}</div>
+    </div>
+  `;
+}
+
+
+/* ===== Example 8 (ENHANCED DISPLAY ONLY) ===== */
+if (id === "example8" && st?.answered) {
+
+  const d = st.details || {};
+
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• سؤال A</div>
+      <div class="answer-item">${d.A ?? "—"}</div>
+
+      <div class="answer-title">• سؤال B</div>
+      <div class="answer-item">${d.B ?? "—"}</div>
+
+      <div class="answer-title">• سؤال C</div>
+      <div class="answer-item">${d.C ?? "—"}</div>
+
+      <div class="answer-title">• سؤال D</div>
+      <div class="answer-item">${d.D ?? "—"}</div>
+
+      <div class="answer-title">• سؤال E</div>
+      <div class="answer-item">${d.E ?? "—"}</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• سؤال A</div>
+      <div class="answer-item">${CORRECT_EX8.A}</div>
+
+      <div class="answer-title">• سؤال B</div>
+      <div class="answer-item">${CORRECT_EX8.B}</div>
+
+      <div class="answer-title">• سؤال C</div>
+      <div class="answer-item">${CORRECT_EX8.C}</div>
+
+      <div class="answer-title">• سؤال D</div>
+      <div class="answer-item">${CORRECT_EX8.D}</div>
+
+      <div class="answer-title">• سؤال E</div>
+      <div class="answer-item">${CORRECT_EX8.E}</div>
+    </div>
+  `;
+}
+
+/* ===== Example 9 ===== */
+if (id === "example9" && st?.answered) {
+
+  const MAP = {
+    A: "فيلم مدته 59 دقيقة",
+    B: "فيلم مدته 102 دقيقة",
+    C: "فيلم مدته 121 دقيقة",
+    D: "فيلم مدته 150 دقيقة"
+  };
+
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• اختيار الطالب</div>
+      <div class="answer-item">${MAP[st.answer] ?? "—"}</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• الاختيار الصحيح</div>
+      <div class="answer-item">${MAP["B"]}</div>
+    </div>
+  `;
+}
+
+/* ===== Example 10 ===== */
+if (id === "example10" && st?.answered) {
+
+  const ans = st.answers || {};
+
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• (A) وزن قطع هناء</div>
+      <div class="answer-item">${ans.a ?? "—"} جرام</div>
+
+      <div class="answer-title">• (B) مجموع الأوزان المأخوذة</div>
+      <div class="answer-item">${ans.b ?? "—"} جرام</div>
+
+      <div class="answer-title">• (C) مجموع الأوزان المتبقية</div>
+      <div class="answer-item">${ans.c ?? "—"} جرام</div>
+
+      <div class="answer-title">• (D) نصيب حبيبة</div>
+      <div class="answer-item">${ans.d ?? "—"} وحدة نقدية</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• (A) الوزن الصحيح</div>
+      <div class="answer-item">${CORRECT_EX10.a} جرام</div>
+
+      <div class="answer-title">• (B) المجموع الصحيح</div>
+      <div class="answer-item">${CORRECT_EX10.b} جرام</div>
+
+      <div class="answer-title">• (C) المتبقي الصحيح</div>
+      <div class="answer-item">${CORRECT_EX10.c} جرام</div>
+
+      <div class="answer-title">• (D) نصيب حبيبة الصحيح</div>
+      <div class="answer-item">${CORRECT_EX10.d} وحدة نقدية</div>
+    </div>
+  `;
+}
+
+/* ===== Example 11 ===== */
+if (id === "example11" && st?.answered) {
+
+  const ans = st.answers || {};
+
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">• البنات</div>
+      <div class="answer-item">قبعة: ${ans.a ?? "—"}</div>
+      <div class="answer-item">دون قبعة: ${ans.b ?? "—"}</div>
+
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">• الأولاد</div>
+      <div class="answer-item">قبعة: ${ans.c ?? "—"}</div>
+      <div class="answer-item">دون قبعة: ${ans.d ?? "—"}</div>
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">• البنات</div>
+      <div class="answer-item">قبعة: ${CORRECT_EX11.gWith}</div>
+      <div class="answer-item">دون قبعة: ${CORRECT_EX11.gWithout}</div>
+
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">• الأولاد</div>
+      <div class="answer-item">قبعة: ${CORRECT_EX11.bWith}</div>
+      <div class="answer-item">دون قبعة: ${CORRECT_EX11.bWithout}</div>
+    </div>
+  `;
+}
+
+/* ===== Example 12 (SYMMETRY AXES DISPLAY) ===== */
+if (id === "example12" && st?.answered) {
+
+  const details = st.details || {};
+
+  const formatShape = (shapeId, pairs) => {
+    if (!pairs || pairs.length === 0) return "—";
+    return pairs.map(p => "• " + pairKeyToLetters(p)).join("<br>");
+  };
+
+  studentAns = `
+    <div class="answer-box">
+      <div class="answer-title">الشكل 1</div>${formatShape("s1", details.s1)}
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 2</div>${formatShape("s2", details.s2)}
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 3</div>${formatShape("s3", details.s3)}
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 4</div>${formatShape("s4", details.s4)}
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 5</div>${formatShape("s5", details.s5)}
+    </div>
+  `;
+
+  correctAns = `
+    <div class="answer-box">
+      <div class="answer-title">الشكل 1</div>• AB<br>• CD
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 2</div>• AB<br>• CD
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 3</div>• AB
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 4</div>• AD
+      <div class="answer-sep"></div>
+
+      <div class="answer-title">الشكل 5</div>• AB<br>• CD
+    </div>
+  `;
+}
+
+
+
+
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>مثال ${i + 1}</td>
+      <td>${studentAns}</td>
+      <td>${correctAns}</td>
+      <td>
+        ${
+          correct
+            ? "<span class='ok'>✔</span>"
+            : answered
+            ? "<span class='bad'>✖</span>"
+            : "<span class='small'>—</span>"
+        }
+      </td>
+    `;
+    resultsBody.appendChild(tr);
+  });
+
+  document.getElementById("scoreText").textContent =
+    `الدرجة: ${correctCount} / ${PAGES.length}`;
+
+  document.getElementById("percentText").textContent =
+    `النسبة: ${Math.round((correctCount / PAGES.length) * 100)}%`;
+
+  renderSidebar(progress);
+}
+
+/* INIT */
+const users=loadUsers();
+Object.keys(users.students).forEach(id=>{
+  const op=document.createElement("option");
+  op.value=id;op.textContent="الطالب رقم "+id;
+  studentSelect.appendChild(op);
+});
+studentSelect.onchange=()=>renderResults(studentSelect.value);
+if(studentSelect.options.length) renderResults(studentSelect.value);
+
+/* LOGOUT */
+document.getElementById("logoutBtn_sidebar").onclick=()=>{
+  localStorage.removeItem(SESSION_KEY);
+  location.href="login.html";
+};
+
+function anchorIdToLetter(anchorId){
+  // example: "s1_p3" → 3 → C
+  const idx = Number(anchorId.split("_p")[1]) - 1;
+  return String.fromCharCode(65 + idx);
+}
+
+function pairKeyToLetters(pairKey){
+  const [a,b] = pairKey.split("|");
+  return anchorIdToLetter(a) + anchorIdToLetter(b);
+}
+
+</script>
+
+</body>
+</html>

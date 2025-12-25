@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصفحة الرئيسية — أنشطة الرياضيات</title>
+
+<style>
+/* ========== UNIFIED STYLE (same theme as all examples) ========== */
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --card-shadow:0 8px 20px rgba(0,0,0,0.08);
+  --card-radius:12px;
+  font-family:"Cairo", sans-serif;
+}
+
+*{box-sizing:border-box;}
+
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--light);
+  color:#111;
+}
+
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg, var(--blue), var(--blue-deep));
+  padding:20px 16px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:14px;
+}
+
+.sidebar h3{
+  margin:0 0 10px 0;
+  font-weight:700;
+  font-size:18px;
+}
+
+.progress-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.progress-item{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  user-select:none;
+  align-items:center;
+  font-size:14px;
+}
+
+.progress-item .bullet{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.4);
+}
+
+.progress-item.answered .bullet{
+  background:var(--success);
+}
+
+.progress-item.wrong .bullet{
+  background:var(--danger);
+}
+
+.progress-summary{
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;
+  font-weight:700;
+  font-size:14px;
+}
+
+/* Divider */
+.sidebar-divider{
+  width:100%;
+  height:1px;
+  background:rgba(255,255,255,0.3);
+  margin:8px 0;
+}
+
+/* Sidebar Buttons */
+.sidebar-btn{
+  width:100%;
+  text-align:center;
+  margin-top:4px;
+}
+
+/* MAIN CONTENT */
+.content{
+  flex:1;
+  padding:28px;
+}
+
+.main-wrap{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:24px;
+  border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow);
+}
+
+/* TOP USER INFO */
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+  border-bottom:1px solid #e2e8f0;
+  padding-bottom:10px;
+}
+
+.user-info{
+  font-size:14px;
+  color:#111827;
+}
+
+.user-info span.role{
+  font-weight:700;
+  color:var(--blue-deep);
+}
+
+.btn{
+  background:var(--blue);
+  color:#fff;
+  padding:8px 12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.btn.secondary{
+  background:#e5edf9;
+  color:#111827;
+}
+
+.btn.danger{
+  background:var(--danger);
+}
+
+/* TITLES */
+h1{
+  margin:0;
+  font-size:24px;
+  font-weight:700;
+  text-align:right;
+}
+
+.subtitle{
+  margin-top:8px;
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+/* EXAMPLES LIST */
+.list{
+  margin-top:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.list-item{
+  padding:14px 14px;
+  border-radius:12px;
+  background:#f8faff;
+  font-size:16px;
+  border:2px solid #d0d8e0;
+  cursor:pointer;
+  text-decoration:none;
+  color:#000;
+  transition:0.15s ease;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.list-item:hover{
+  background:#e6f0ff;
+  border-color:var(--blue);
+}
+
+.info-box{
+  margin-top:18px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#f1f5ff;
+  border:1px solid #d4e0ff;
+  font-size:13px;
+  color:#111827;
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <h3>قائمة التقدم</h3>
+    <nav id="progressList" class="progress-list"></nav>
+    <div id="progressSummary" class="progress-summary">0 / 0 مكتملة</div>
+
+    <div class="sidebar-divider"></div>
+
+    <button id="resetBtn" class="btn danger sidebar-btn" style="display:none;">مسح جميع إجاباتي</button>
+    <button id="teacherDashBtn" class="btn secondary sidebar-btn" style="display:none;">لوحة تحكم المعلم</button>
+    <button id="resultsBtn_sidebar" class="btn sidebar-btn">عرض صفحة النتائج</button>
+    <button id="logoutBtn_sidebar" class="btn secondary sidebar-btn">تسجيل الخروج</button>
+
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="content">
+    <div class="main-wrap">
+
+      <div class="top-bar">
+        <div id="userInfo" class="user-info"></div>
+      </div>
+
+      <h1 id="mainTitle">أنشطة الرياضيات — الصف الرابع</h1>
+      <div id="subtitle" class="subtitle"></div>
+
+      <div id="examplesSection" style="margin-top:18px;">
+        <div class="subtitle" style="margin-bottom:6px;">
+          اختر المثال الذي تريد حله:
+        </div>
+
+        <div class="list">
+          <a href="example1.html" class="list-item"><span>مثال 1</span></a>
+          <a href="example2.html" class="list-item"><span>مثال 2</span></a>
+          <a href="example3.html" class="list-item"><span>مثال 3</span></a>
+          <a href="example4.html" class="list-item"><span>مثال 4</span></a>
+          <a href="example5.html" class="list-item"><span>مثال 5</span></a>
+          <a href="example6.html" class="list-item"><span>مثال 6</span></a>
+          <a href="example7.html" class="list-item"><span>مثال 7</span></a>
+          <a href="example8.html" class="list-item"><span>مثال 8</span></a>
+          <a href="example9.html" class="list-item"><span>مثال 9</span></a>
+          <a href="example10.html" class="list-item"><span>مثال 10</span></a>
+          <a href="example11.html" class="list-item"><span>مثال 11</span></a>
+          <a href="example12.html" class="list-item"><span>مثال 12</span></a>
+        </div>
+      </div>
+
+      <div id="infoBox" class="info-box"></div>
+
+    </div>
+  </main>
+
+</div>
+
+<!-- ========== JS ========== -->
+<script>
+/* Keys */
+const SESSION_KEY = "timss_current_user";
+const USERS_KEY   = "timss_users";
+
+/* Pages */
+const PAGE_LINKS = [
+  {id:"example1",title:"مثال 1",href:"example1.html"},
+  {id:"example2",title:"مثال 2",href:"example2.html"},
+  {id:"example3",title:"مثال 3",href:"example3.html"},
+  {id:"example4",title:"مثال 4",href:"example4.html"},
+  {id:"example5",title:"مثال 5",href:"example5.html"},
+  {id:"example6",title:"مثال 6",href:"example6.html"},
+  {id:"example7",title:"مثال 7",href:"example7.html"},
+  {id:"example8",title:"مثال 8",href:"example8.html"},
+  {id:"example9",title:"مثال 9",href:"example9.html"},
+  {id:"example10",title:"مثال 10",href:"example10.html"},
+  {id:"example11",title:"مثال 11",href:"example11.html"},
+  {id:"example12",title:"مثال 12",href:"example12.html"}
+];
+
+/* Session */
+function readSession(){
+  try{
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  }catch{return null;}
+}
+
+function clearSession(){
+  localStorage.removeItem(SESSION_KEY);
+}
+
+/* Users */
+function loadUsers(){
+  const raw = localStorage.getItem(USERS_KEY);
+  if(!raw){
+    const students={};
+    for(let i=1;i<=10;i++) students[i]={password:"123456"};
+    const defaults={students,teacher:{password:"admin"}};
+    localStorage.setItem(USERS_KEY,JSON.stringify(defaults));
+    return defaults;
+  }
+  return JSON.parse(raw);
+}
+
+/* Progress */
+function readProgress(){
+  try{
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY))||{};
+  }catch{return{};}
+}
+
+/* Init session */
+const session = readSession();
+if(!session) location.href="login.html";
+
+const isTeacher = session.type==="teacher";
+const studentId = isTeacher?null:session.id;
+const PROGRESS_KEY = isTeacher? "timss_progress_teacher" : ("timss_progress_"+studentId);
+
+/* Render Sidebar */
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const summary=document.getElementById("progressSummary");
+  const data=readProgress();
+  list.innerHTML="";
+  let done=0;
+
+  PAGE_LINKS.forEach(p=>{
+    const st=data[p.id];
+    let cls="progress-item";
+    if(st && st.answered){
+  cls += " answered";   // ALWAYS green, no red state
+  done++;
+}
+
+    const div=document.createElement("div");
+    div.className=cls;
+    div.innerHTML=`<div class='bullet'></div><span>${p.title}</span>`;
+    div.onclick=()=>location.href=p.href;
+    list.appendChild(div);
+  });
+
+  summary.textContent=`${done} / ${PAGE_LINKS.length} مكتملة`;
+}
+
+renderSidebar();
+
+/* Role UI */
+function setupRoleUI(){
+  document.getElementById("userInfo").innerHTML =
+    isTeacher
+    ? `أنت مسجّل الدخول كـ <span class="role">معلم</span>.`
+    : `أنت مسجّل الدخول كـ <span class="role">طالب</span> (رقم الهوية: ${studentId}).`;
+
+  document.getElementById("resetBtn").style.display = isTeacher? "none":"inline-flex";
+  document.getElementById("teacherDashBtn").style.display = isTeacher? "inline-flex":"none";
+
+  document.getElementById("resultsBtn_sidebar").onclick = ()=>location.href="result.html";
+}
+
+setupRoleUI();
+
+/* Reset Logic */
+document.getElementById("resetBtn").onclick = ()=>{
+  if(isTeacher) return;
+  if(!confirm("سيتم مسح جميع إجاباتك. هل أنت متأكد؟")) return;
+
+  const pwd = prompt("أدخل كلمة المرور:");
+  if(!pwd) return;
+
+  const user = loadUsers().students[studentId];
+  if(user.password!==pwd){
+    alert("كلمة المرور غير صحيحة.");
+    return;
+  }
+
+  localStorage.removeItem(PROGRESS_KEY);
+  alert("تم المسح بنجاح.");
+  renderSidebar();
+};
+
+/* Teacher Dashboard */
+document.getElementById("teacherDashBtn").onclick = ()=>{
+  if(isTeacher) location.href="pages/teacher.html";
+};
+
+/* Logout */
+document.getElementById("logoutBtn_sidebar").onclick = ()=>{
+  clearSession();
+  location.href="login.html";
+};
+</script>
+
+</body>
+</html>

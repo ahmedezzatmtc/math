@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال 3 — أنشطة الرياضيات</title>
+
+<style>
+/* ========== UNIFIED THEME (same as Example 1 & 2) ========== */
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --card-shadow:0 8px 20px rgba(0,0,0,0.08);
+  --card-radius:12px;
+  font-family:"Cairo", sans-serif;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--light);
+  color:#111;
+}
+
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ========== SIDEBAR (IDENTICAL TO EX1 + EX2) ========== */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg, var(--blue), var(--blue-deep));
+  padding:20px 16px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.sidebar h3{
+  margin:0 0 10px 0;
+  font-weight:700;
+  font-size:18px;
+}
+
+.progress-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.progress-item{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  user-select:none;
+  align-items:center;
+  font-size:14px;
+}
+
+.progress-item .bullet{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.4);
+}
+
+/* ALWAYS GREEN WHEN ANSWERED */
+.progress-item.answered .bullet{
+  background:var(--success);
+}
+
+.progress-summary{
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;
+  font-weight:700;
+  font-size:14px;
+}
+
+.sidebar-divider{
+  width:100%;
+  height:1px;
+  background:rgba(255,255,255,0.3);
+}
+
+/* BUTTON */
+.sidebar-btn{
+  width:100%;
+  text-align:center;
+}
+
+.btn{
+  background:var(--blue);
+  color:#fff;
+  padding:12px 18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.btn.small{
+  padding:10px 14px;
+  font-size:14px;
+}
+
+/* CONTENT */
+.content{
+  flex:1;
+  padding:28px;
+}
+
+.activity-wrap{
+  max-width:850px;
+  margin:auto;
+  background:white;
+  padding:24px;
+  border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow);
+}
+
+.activity-header h2{
+  margin:0;
+  font-size:24px;
+}
+
+.instruction{
+  background:#e9f2ff;
+  padding:14px;
+  border-radius:10px;
+  margin:18px 0;
+  line-height:1.7;
+}
+
+/* OPTIONS */
+.options-container{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-top:20px;
+}
+
+.option{
+  padding:14px;
+  border-radius:10px;
+  background:#f8faff;
+  border:2px solid #d0d8e0;
+  cursor:pointer;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  transition:0.15s ease;
+}
+
+.option:hover{ background:#eef6ff; }
+.option.selected{
+  border-color:var(--blue);
+  background:#e6f0ff;
+}
+
+.hint{
+  margin-top:10px;
+  color:var(--danger);
+  font-weight:700;
+  text-align:center;
+}
+
+.navigation-section{
+  margin-top:40px;
+  padding-top:20px;
+  border-top:2px solid #dbe4f0;
+  display:flex;
+  justify-content:center;
+  gap:20px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h3>قائمة التقدم</h3>
+    <nav id="progressList" class="progress-list"></nav>
+    <div id="progressSummary" class="progress-summary"></div>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="btn sidebar-btn" onclick="window.location.href='index.html'">
+      العودة إلى القائمة الرئيسية
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <div class="activity-wrap">
+
+      <div class="activity-header">
+        <h2>مثال 3</h2>
+      </div>
+
+      <div class="instruction">
+        اختر الإجابة الصحيحة ثم اضغط <b>تحقق</b> لتسجيل إجابتك.
+      </div>
+
+      <div style="font-size:22px;font-weight:700;text-align:center;margin-top:10px;">
+        ٢٥ × ١٨ أكبر من ٢٤ × ١٨ بمقدار:
+      </div>
+
+      <div class="options-container" id="optionsContainer">
+        <div class="option" data-value="1">أ) ١</div>
+        <div class="option" data-value="18">ب) ١٨</div>
+        <div class="option" data-value="24">ج) ٢٤</div>
+        <div class="option" data-value="25">د) ٢٥</div>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;">
+        <button id="checkBtn" class="btn">تحقق</button>
+        <div id="feedback" class="hint"></div>
+      </div>
+
+      <div class="navigation-section">
+        <button id="prevBtn" class="btn small">رجوع</button>
+        <button id="nextBtn" class="btn small">التالي</button>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+
+/* SESSION SYSTEM (same as Ex1 & Ex2) */
+const SESSION_KEY="timss_current_user";
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session) window.location.href="login.html";
+
+const isTeacher=session.type==="teacher";
+const studentId=isTeacher?null:String(session.id);
+
+const STORAGE_KEY=isTeacher
+  ? "timss_progress_teacher"
+  : ("timss_progress_"+studentId);
+
+/* PAGE CONFIG */
+const PAGE_ID="example3";
+
+const PAGE_LIST=[
+  "example1.html","example2.html","example3.html","example4.html",
+  "example5.html","example6.html","example7.html","example8.html",
+  "example9.html","example10.html","example11.html","example12.html"
+];
+
+const CORRECT_ANSWER="18";
+
+/* PROGRESS */
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");}
+  catch{return{};}
+}
+function writeProgress(obj){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(obj));
+}
+
+/* SIDEBAR (always green when answered) */
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const summary=document.getElementById("progressSummary");
+  const data=readProgress();
+  list.innerHTML="";
+  let done=0;
+
+  PAGE_LIST.forEach((p,i)=>{
+    const id="example"+(i+1);
+    const st=data[id];
+    const answered=st && st.answered;
+    if(answered) done++;
+
+    let cls="progress-item";
+    if(answered) cls+=" answered";
+
+    const div=document.createElement("div");
+    div.className=cls;
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>window.location.href=p;
+    list.appendChild(div);
+  });
+
+  summary.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+/* OPTION SELECT */
+let selectedOption=null;
+document.querySelectorAll(".option").forEach(opt=>{
+  opt.onclick=()=>{
+    document.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+    opt.classList.add("selected");
+    selectedOption=opt.dataset.value;
+  };
+});
+
+/* CHECK */
+document.getElementById("checkBtn").onclick=()=>{
+  const fb=document.getElementById("feedback");
+
+  if(!selectedOption){
+    fb.textContent="الرجاء اختيار إجابة.";
+    return;
+  }
+
+  const correct=(selectedOption===CORRECT_ANSWER);
+
+  const progress=readProgress();
+ progress[PAGE_ID]={
+  answered: true,
+  correct: correct,
+  answer: selectedOption,
+  correctAnswer: CORRECT_ANSWER,
+  timestamp: Date.now()
+};
+
+  writeProgress(progress);
+
+  fb.style.color="var(--danger)";
+  fb.textContent="تم تسجيل إجابتك.";
+
+  renderSidebar();
+};
+
+/* NAVIGATION */
+const CURRENT_PAGE=window.location.pathname.split("/").pop();
+const CURRENT_INDEX=PAGE_LIST.indexOf(CURRENT_PAGE);
+
+document.getElementById("prevBtn").onclick=()=>{
+  if(CURRENT_INDEX===0){
+    window.location.href="index.html";
+  }else{
+    window.location.href=PAGE_LIST[CURRENT_INDEX-1];
+  }
+};
+
+document.getElementById("nextBtn").onclick=()=>{
+  if(CURRENT_INDEX===PAGE_LIST.length-1){
+    window.location.href="result.html";
+  }else{
+    window.location.href=PAGE_LIST[CURRENT_INDEX+1];
+  }
+};
+
+/* INIT */
+renderSidebar();
+
+</script>
+
+</body>
+</html>

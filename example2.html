@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال 2 — تكوين أكبر عدد</title>
+
+<style>
+/* ========== MATCHING INDEX & EXAMPLE 1 SIDEBAR STYLE ========== */
+:root{
+  --blue:#2176d2;
+  --blue-deep:#155a9a;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --card-radius:12px;
+  --card-shadow:0 8px 20px rgba(0,0,0,0.08);
+  font-family:"Cairo",sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--light);color:#111;}
+.app{display:flex;min-height:100vh;}
+
+/* SIDEBAR — IDENTICAL TO EXAMPLE 1 */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),var(--blue-deep));
+  padding:20px 16px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.sidebar h3{
+  margin:0 0 10px 0;
+  font-weight:700;
+  font-size:18px;
+}
+
+.progress-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.progress-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  font-size:14px;
+}
+
+.progress-item .bullet{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.4);
+}
+
+.progress-item.answered .bullet{
+  background:var(--success); /* always green */
+}
+
+.progress-summary{
+  padding:10px;
+  text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;
+  font-weight:700;
+}
+
+.sidebar-divider{
+  width:100%;
+  height:1px;
+  background:rgba(255,255,255,0.3);
+  margin:8px 0;
+}
+
+.sidebar-btn{
+  width:100%;
+  text-align:center;
+}
+
+/* CONTENT */
+.content{flex:1;padding:28px;}
+.activity-wrap{
+  max-width:900px;
+  margin:auto;
+  background:#fff;
+  padding:24px;
+  border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow);
+}
+
+.activity-header h2{margin:0;font-size:24px;}
+
+.instruction{
+  background:#e9f2ff;
+  padding:14px;
+  border-radius:10px;
+  margin:16px 0;
+  font-size:15px;
+  line-height:1.7;
+}
+
+/* DIGIT CARDS */
+.cards-row{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+.draggable{
+  width:74px;
+  height:74px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  font-weight:700;
+  border:2px solid rgba(0,0,0,0.08);
+  background:#fff;
+  cursor:grab;
+  box-shadow:var(--card-shadow);
+}
+
+/* SUAD / MARYAM NUMBERS */
+.girl-block{margin-top:16px;}
+.girl-label{font-weight:700;margin-bottom:6px;}
+
+.girl-digits{
+  display:flex;
+  gap:8px;
+}
+
+.digit-box{
+  width:52px;height:52px;
+  border-radius:10px;
+  border:1px solid #cfd6e4;
+  font-size:24px;
+  background:#f4f7ff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+
+/* QUESTION A OPTIONS */
+.qA-options{
+  margin-top:12px;
+  display:flex;
+  gap:10px;
+}
+
+.qA-option{
+  padding:8px 12px;
+  border-radius:999px;
+  border:1px solid #d3dbea;
+  background:#f9fbff;
+  cursor:pointer;
+  font-size:15px;
+}
+
+.qA-option.selected{
+  background:#e4f0ff;
+  border-color:var(--blue);
+}
+
+/* QUESTION B DROP AREA */
+.drop-row{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:16px;
+}
+
+.drop-box{
+  width:80px;
+  height:80px;
+  border-radius:12px;
+  border:2px dashed #c8d0dd;
+  font-size:26px;
+  background:#fafcff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-weight:700;
+}
+
+.drop-box.filled{
+  border-style:solid;
+  box-shadow:var(--card-shadow);
+}
+
+/* BUTTONS */
+.btn{
+  background:var(--blue);
+  color:#fff;
+  padding:10px 18px;
+  font-size:15px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.btn.small{padding:8px 14px;font-size:14px;}
+
+.feedback{
+  margin-top:10px;
+  text-align:center;
+  font-size:15px;
+  font-weight:700;
+}
+
+.navigation-section{
+  margin-top:32px;
+  padding-top:18px;
+  border-top:2px solid #dde5f2;
+  display:flex;
+  gap:20px;
+  justify-content:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR (MATCHING EXAMPLE 1) -->
+  <aside class="sidebar">
+    <h3>قائمة التقدم</h3>
+    <nav id="progressList" class="progress-list"></nav>
+    <div id="progressSummary" class="progress-summary"></div>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="btn sidebar-btn" onclick="window.location.href='index.html'">
+      العودة إلى القائمة الرئيسية
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <div class="activity-wrap">
+
+      <div class="activity-header">
+        <h2>مثال 2: تكوين أكبر عدد</h2>
+      </div>
+
+      <div class="instruction">
+        في مسابقة للرياضيات طُلب من سعاد ومريم تكوين أكبر عدد باستخدام أربع بطاقات:
+      </div>
+
+      <div id="cardsRow" class="cards-row"></div>
+
+      <div class="instruction">فرتبت كلٌّ منهما الأرقام كما يلي:</div>
+
+      <div class="girl-block">
+        <div class="girl-label">سعاد:</div>
+        <div id="suadRow" class="girl-digits"></div>
+      </div>
+
+      <div class="girl-block">
+        <div class="girl-label">مريم:</div>
+        <div id="maryamRow" class="girl-digits"></div>
+      </div>
+
+      <div class="instruction">سؤال أ: أيهما كوَّنت العدد الأكبر؟</div>
+
+      <div class="qA-options">
+        <div class="qA-option" data-val="suad">سعاد</div>
+        <div class="qA-option" data-val="maryam">مريم</div>
+      </div>
+
+      <div class="instruction">
+        سؤال ب: رتب البطاقات نفسها لتتغلب على سعاد ومريم.
+      </div>
+
+      <div id="dropRow" class="drop-row">
+        <div class="drop-box"></div>
+        <div class="drop-box"></div>
+        <div class="drop-box"></div>
+        <div class="drop-box"></div>
+      </div>
+
+      <div class="controls" style="text-align:center;margin-top:20px;">
+        <button id="checkBtn" class="btn">تحقق</button>
+        <div id="feedback" class="feedback"></div>
+      </div>
+
+      <div class="navigation-section">
+        <button id="prevBtn" class="btn small">رجوع</button>
+        <button id="nextBtn" class="btn small">التالي</button>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ================= SESSION / STORAGE ================= */
+const SESSION_KEY="timss_current_user";
+const PAGE_ID="example2";
+const PAGE_LIST=[
+  "example1.html","example2.html","example3.html","example4.html",
+  "example5.html","example6.html","example7.html","example8.html",
+  "example9.html","example10.html","example11.html","example12.html"
+];
+
+function readSession(){
+  try{return JSON.parse(localStorage.getItem(SESSION_KEY));}
+  catch{return null;}
+}
+
+const session=readSession();
+if(!session) window.location.href="login.html";
+
+const isTeacher=session.type==="teacher";
+const studentId=isTeacher?null:session.id;
+const STORAGE_KEY=isTeacher?"timss_progress_teacher":"timss_progress_"+studentId;
+
+function readProgress(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");}
+  catch{return{};}
+}
+function writeProgress(obj){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(obj));
+}
+
+/* ========= SIDEBAR: ALWAYS GREEN WHEN ANSWERED ========= */
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const summary=document.getElementById("progressSummary");
+  const data=readProgress();
+
+  list.innerHTML="";
+  let done=0;
+
+  PAGE_LIST.forEach((href,i)=>{
+    const id="example"+(i+1);
+    const st=data[id];
+    const answered=st && st.answered;
+    if(answered) done++;
+
+    let cls="progress-item";
+    if(answered) cls+=" answered";
+
+    const div=document.createElement("div");
+    div.className=cls;
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>location.href=href;
+    list.appendChild(div);
+  });
+
+  summary.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+/* ========= DIGITS & GENERATION ========= */
+const DIGIT_COUNT=4;
+let DIGITS=[],SUAD=[],MARYAM=[];
+
+function uniqueDigits(){
+  const s=new Set();
+  while(s.size<DIGIT_COUNT) s.add(Math.floor(Math.random()*9)+1);
+  return [...s];
+}
+
+function permute(arr){
+  const r=[];
+  function back(p,u){
+    if(p.length===arr.length){r.push([...p]);return;}
+    for(let i=0;i<arr.length;i++){
+      if(u[i]) continue;
+      u[i]=1;p.push(arr[i]);
+      back(p,u);
+      p.pop();u[i]=0;
+    }
+  }
+  back([],[]);
+  return r;
+}
+
+function initDigits(){
+  const prog=readProgress();
+  const st=prog[PAGE_ID];
+
+  if(st && st.digits && st.suad && st.maryam){
+    DIGITS=st.digits;
+    SUAD=st.suad;
+    MARYAM=st.maryam;
+    return;
+  }
+
+  DIGITS=uniqueDigits();
+  const perms=permute(DIGITS);
+
+  const sortedAsc=[...DIGITS].sort((a,b)=>a-b).join("");
+  const sortedDesc=[...DIGITS].sort((a,b)=>b-a).join("");
+
+  const valid=perms.filter(p=>{
+    const s=p.join("");
+    return s!==sortedAsc && s!==sortedDesc;
+  });
+
+  SUAD=valid[Math.floor(Math.random()*valid.length)];
+  MARYAM=valid[Math.floor(Math.random()*valid.length)];
+
+  prog[PAGE_ID]={digits:DIGITS,suad:SUAD,maryam:MARYAM};
+  writeProgress(prog);
+}
+
+function pastel(){
+  const h=Math.floor(Math.random()*360);
+  return`hsl(${h}deg 70% 85%)`;
+}
+
+function renderDigitsRow(){
+  const row=document.getElementById("cardsRow");
+  row.innerHTML="";
+  DIGITS.forEach((d,i)=>{
+    const el=document.createElement("div");
+    el.className="draggable";
+    el.textContent=d;
+    el.dataset.val=d;
+    el.dataset.index=i;
+    el.style.background=pastel();
+    el.draggable=true;
+    el.ondragstart=e=>e.dataTransfer.setData("cardIndex",i);
+    row.appendChild(el);
+  });
+}
+
+function renderGirlRow(id,arr){
+  const r=document.getElementById(id);
+  r.innerHTML="";
+  arr.forEach(d=>{
+    const box=document.createElement("div");
+    box.className="digit-box";
+    box.textContent=d;
+    r.appendChild(box);
+  });
+}
+
+/* ========= QUESTION A ========= */
+let selectedA=null;
+document.querySelectorAll(".qA-option").forEach(o=>{
+  o.onclick=()=>{
+    document.querySelectorAll(".qA-option")
+      .forEach(x=>x.classList.remove("selected"));
+    o.classList.add("selected");
+    selectedA=o.dataset.val;
+    if(isTeacher) autoCheckTeacher();
+  };
+});
+
+/* ========= QUESTION B DRAG ========= */
+const boxes=[];
+document.querySelectorAll(".drop-box").forEach(box=>{
+  boxes.push(box);
+  box.ondragover=e=>e.preventDefault();
+
+  box.ondrop=e=>{
+    e.preventDefault();
+    const idx=e.dataTransfer.getData("cardIndex");
+    const card=document.querySelector(`.draggable[data-index="${idx}"]`);
+    placeCard(card,box);
+  };
+
+  box.onclick=()=>{
+    if(box.dataset.val){
+      clearBox(box);
+      if(isTeacher) autoCheckTeacher();
+    }
+  };
+});
+
+function placeCard(card,box){
+  const prev=document.querySelector(`.drop-box[data-card="${card.dataset.index}"]`);
+  if(prev) clearBox(prev);
+
+  const clone=card.cloneNode(true);
+  clone.classList.add("inbox");
+  clone.draggable=false;
+
+  box.innerHTML="";
+  box.appendChild(clone);
+  box.dataset.val=card.dataset.val;
+  box.dataset.card=card.dataset.index;
+  box.classList.add("filled");
+
+  card.style.visibility="hidden";
+  if(isTeacher) autoCheckTeacher();
+}
+
+function clearBox(box){
+  const idx=box.dataset.card;
+  if(idx!==undefined){
+    const orig=document.querySelector(`.draggable[data-index="${idx}"]`);
+    if(orig) orig.style.visibility="visible";
+  }
+  box.innerHTML="";
+  delete box.dataset.val;
+  delete box.dataset.card;
+  box.classList.remove("filled");
+}
+
+function readB(){
+  return [...boxes]
+    .reverse()   // RTL visual order fix
+    .map(b => b.dataset.val || "")
+    .join("");
+}
+
+
+/* ========= CHECKING ========= */
+function bigGirl(){
+  return readNumberRTL(SUAD) > readNumberRTL(MARYAM)
+    ? "suad"
+    : "maryam";
+}
+
+
+function numberForGirl(girl){
+  return girl === "suad"
+    ? [...SUAD].reverse().join("")
+    : [...MARYAM].reverse().join("");
+}
+
+
+
+function minToBeat(){
+  return Math.max(
+    readNumberRTL(SUAD),
+    readNumberRTL(MARYAM)
+  );
+}
+
+
+function autoCheckTeacher(){
+  const fb=document.getElementById("feedback");
+  const aOK=selectedA===bigGirl();
+  const b=readB();
+  if(b.length<4){fb.textContent="";return;}
+
+  const bOK=parseInt(b)>minToBeat();
+  const ok=aOK&&bOK;
+
+  fb.style.color=ok?"var(--success)":"var(--danger)";
+  fb.textContent= ok
+    ? `✔ إجابة صحيحة.`
+    : `✖ غير صحيح.`;
+
+  saveResult(ok,b);
+  renderSidebar();
+}
+
+function readNumberRTL(arr){
+  return parseInt([...arr].reverse().join(""));
+}
+
+
+function saveResult(ok,b){
+  const prog=readProgress();
+  prog[PAGE_ID]={
+    digits:DIGITS,
+    suad:SUAD,
+    maryam:MARYAM,
+
+    answered:true,
+    correct:ok,
+
+    A_name: selectedA,
+    A_value: numberForGirl(selectedA),
+
+    B: b,
+
+    timestamp: Date.now()
+  };
+  writeProgress(prog);
+}
+
+
+document.getElementById("checkBtn").onclick=()=>{
+  const fb=document.getElementById("feedback");
+  if(!selectedA){
+    fb.textContent="اختر إجابة سؤال أ.";
+    fb.style.color="var(--danger)";
+    return;
+  }
+  const b=readB();
+  if(b.length<4){
+    fb.textContent="أكمل البطاقات.";
+    fb.style.color="var(--danger)";
+    return;
+  }
+
+  const ok=selectedA===bigGirl() && parseInt(b)>minToBeat();
+  saveResult(ok,b);
+  fb.textContent="تم تسجيل إجابتك.";
+  fb.style.color="var(--success)";
+  renderSidebar();
+};
+
+/* ========= NAVIGATION ========= */
+const CURRENT="example2.html";
+const INDEX=PAGE_LIST.indexOf(CURRENT);
+
+document.getElementById("prevBtn").onclick=()=>{
+  if(INDEX<=0) location.href="index.html";
+  else location.href=PAGE_LIST[INDEX-1];
+};
+
+document.getElementById("nextBtn").onclick=()=>{
+  if(INDEX>=PAGE_LIST.length-1) location.href="result.html";
+  else location.href=PAGE_LIST[INDEX+1];
+};
+
+/* INIT */
+initDigits();
+renderDigitsRow();
+renderGirlRow("suadRow",SUAD);
+renderGirlRow("maryamRow",MARYAM);
+renderSidebar();
+</script>
+
+</body>
+</html>

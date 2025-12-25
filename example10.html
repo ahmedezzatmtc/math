@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مثال 10 — توزيع قطع البيتزا</title>
+
+<style>
+/* ------------ SAME STYLES, UNMODIFIED ------------ */
+:root{
+  --blue:#2176d2;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --radius:12px;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/******** SIDEBAR ********/
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  color:#fff;
+  padding:20px;
+}
+.sidebar h3{margin:0 0 16px;font-size:18px}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.12);
+  cursor:pointer;
+}
+.progress-item .bullet{
+  width:14px;height:14px;border-radius:50%;
+  background:#9ca3af;
+}
+.progress-item.answered .bullet{background:var(--success)}
+.progress-summary{
+  margin-top:18px;text-align:center;padding:8px;
+  background:rgba(255,255,255,0.15);
+  border-radius:10px;
+}
+.sidebar-divider{
+  width:100%;height:1px;background:rgba(255,255,255,0.4);
+  margin:16px 0;
+}
+.sidebar-btn{
+  width:100%;padding:10px;text-align:center;
+  border-radius:8px;background:rgba(255,255,255,0.15);
+  cursor:pointer;font-weight:700;
+}
+.sidebar-btn:hover{background:rgba(255,255,255,0.25)}
+
+/******** MAIN ********/
+.content{flex:1;padding:28px}
+.card{
+  background:#fff;padding:26px;border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.06);
+  max-width:780px;margin:auto;text-align:right;
+}
+.header h2{margin:0 0 20px;font-size:24px;font-weight:800}
+.question-text{
+  font-size:18px;line-height:1.8;margin-bottom:20px;
+}
+img.pizza{
+  width:350px;display:block;margin:0 auto 25px;
+}
+
+/******** INPUTS ********/
+.q-row{
+  margin-bottom:18px;font-size:18px;padding:8px 10px;
+  background:#e8ffe8;border:1px solid #c6f3c6;
+  border-radius:10px;transition:0.2s ease;
+}
+.q-row:hover{
+  background:#dbffd9;border-color:#b1e8b1;
+}
+.q-row input{
+  padding:8px 12px;border-radius:10px;
+  border:1px solid #ccd6e2;font-size:14px;width:200px;
+}
+
+/******** BUTTONS ********/
+.controls{
+  display:flex;justify-content:center;gap:14px;margin-top:20px;
+}
+.btn{
+  background:var(--blue);padding:12px 20px;border:none;
+  border-radius:10px;color:#fff;font-size:16px;cursor:pointer;
+}
+.note{margin-top:10px;text-align:center;color:var(--muted)}
+
+/******** NAV ********/
+.nav-row{
+  display:flex;justify-content:center;gap:14px;
+  margin-top:22px;padding-top:16px;border-top:2px solid #eef3fa;
+}
+.btn.small{padding:8px 12px;font-size:14px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <div id="progressList" class="progress-list"></div>
+  <div id="progressSummary" class="progress-summary"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-btn" onclick="location.href='index.html'">
+    العودة إلى القائمة الرئيسية
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="content">
+  <div class="card">
+
+    <div class="header"><h2>مثال 10 — توزيع قطع البيتزا</h2></div>
+
+    <div class="question-text">
+      الشكل أدناه يمثل بيتزا مقسمة لثماني قطع متساوية، تم توزيعها على أحمد وحبيبة وهناء.<br>
+      أخذ أحمد قطعة واحدة، وحبيبة 3 قطع، وهناء قطعتين.<br>
+      إذا كان وزن قطعة أحمد 25 جراما، فأجب عن الأسئلة التالية:
+    </div>
+
+    <img src="../assets/pizza.PNG" class="pizza">
+
+    <!-- QUESTIONS -->
+    <div class="q-row">
+      <strong>A)</strong> ما وزن القطع التي أخذتها هناء؟<br>
+      الإجابة: <input id="a1" type="number">
+    </div>
+
+    <div class="q-row">
+      <strong>B)</strong> ما مجموع أوزان القطع المأخوذة كلها؟<br>
+      الإجابة: <input id="b1" type="number">
+    </div>
+
+    <div class="q-row">
+      <strong>C)</strong> ما مجموع أوزان القطع المتبقية؟<br>
+      الإجابة: <input id="c1" type="number">
+    </div>
+
+    <div class="q-row">
+      <strong>D)</strong> إذا كان ثمن قطعة البيتزا كلها 24 وحدة نقدية، فما قيمة نصيب حبيبة؟<br>
+      الإجابة: <input id="d1" type="number">
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="checkBtn">تحقق</button>
+      <div id="feedback" class="note"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn small" id="prevBtn">رجوع</button>
+      <button class="btn small" id="nextBtn">التالي</button>
+    </div>
+
+  </div>
+</main>
+
+</div>
+
+<script>
+/* ========= SESSION & STORAGE (Correct System) ========= */
+
+const SESSION_KEY = "timss_current_user";
+const PAGE_ID = "example10";
+
+function readSession(){
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+  catch { return null; }
+}
+
+const session = readSession();
+if(!session || !session.type){
+  window.location.href ="login.html";
+}
+
+const isTeacher = session.type === "teacher";
+const studentId = isTeacher ? null : String(session.id);
+
+const STORAGE_KEY = isTeacher
+  ? "timss_progress_teacher"
+  : ("timss_progress_" + studentId);
+
+/* Load/save */
+function readProgress(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+function writeProgress(obj){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+}
+
+/* PAGE LIST */
+const PAGE_LIST = [
+ "example1.html","example2.html","example3.html","example4.html",
+ "example5.html","example6.html","example7.html","example8.html",
+ "example9.html","example10.html","example11.html","example12.html"
+];
+
+/* ========= SIDEBAR ========= */
+function renderSidebar(){
+  const list = document.getElementById("progressList");
+  const summary = document.getElementById("progressSummary");
+  const data = readProgress();
+
+  list.innerHTML = "";
+  let done = 0;
+
+  PAGE_LIST.forEach((p,i)=>{
+    const id = `example${i+1}`;
+    const entry = data[id];
+    const answered = entry?.answered === true;
+
+    if(answered) done++;
+
+    const div=document.createElement("div");
+    div.className="progress-item" + (answered ? " answered" : "");
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick = ()=> window.location.href = p;
+
+    list.appendChild(div);
+  });
+
+  summary.textContent = `${done} / ${PAGE_LIST.length} مكتملة`;
+}
+
+renderSidebar();
+
+/* ========= CORRECT ANSWERS ========= */
+const correctA = 50;
+const correctB = 150;
+const correctC = 50;
+const correctD = 9;
+
+/* ========= SAVE ANSWER ========= */
+checkBtn.onclick = ()=>{
+  const a = Number(a1.value);
+  const b = Number(b1.value);
+  const c = Number(c1.value);
+  const d = Number(d1.value);
+
+  if(!a1.value || !b1.value || !c1.value || !d1.value){
+    feedback.textContent="املأ جميع الإجابات أولاً.";
+    return;
+  }
+
+  const isCorrect =
+    a===correctA &&
+    b===correctB &&
+    c===correctC &&
+    d===correctD;
+
+  const progress = readProgress();
+  progress[PAGE_ID] = {
+    answered:true,
+    correct:isCorrect,
+    answers:{ a, b, c, d },
+    timestamp:Date.now()
+  };
+  writeProgress(progress);
+
+  renderSidebar();
+  feedback.textContent="تم حفظ إجاباتك.";
+};
+
+/* ========= RESTORE ========= */
+(function(){
+  const p = readProgress()[PAGE_ID];
+  if(!p) return;
+
+  if(p.answers){
+    a1.value = p.answers.a ?? "";
+    b1.value = p.answers.b ?? "";
+    c1.value = p.answers.c ?? "";
+    d1.value = p.answers.d ?? "";
+  }
+  feedback.textContent="تم استرجاع إجابتك السابقة.";
+})();
+
+/* ========= NAVIGATION ========= */
+prevBtn.onclick = ()=> window.location.href = "example9.html";
+nextBtn.onclick = ()=> window.location.href = "example11.html";
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مثال 9 — اختيار مدة الفيلم</title>
+
+<style>
+:root{
+  --blue:#2176d2;
+  --light:#f3f8ff;
+  --muted:#6b7280;
+  --success:#2ea44f;
+  --danger:#d9534f;
+  --radius:12px;
+  font-family:"Cairo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:#111}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR (MATCH EX 7 & 8) */
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--blue),#155a9a);
+  color:#fff;
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar h3{margin:0 0 10px;font-size:18px;font-weight:700}
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;font-size:14px
+}
+.progress-item .bullet{
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(255,255,255,0.4)
+}
+.progress-item.answered .bullet{background:var(--success)}
+.progress-summary{
+  padding:10px;text-align:center;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;font-weight:700
+}
+.sidebar-divider{
+  width:100%;height:1px;
+  background:rgba(255,255,255,0.3);
+  margin:6px 0
+}
+.sidebar-btn{
+  width:100%;
+}
+.btn{
+  background:var(--blue);color:#fff;
+  padding:12px 18px;border:none;
+  border-radius:10px;cursor:pointer;
+  font-size:16px
+}
+
+/* MAIN */
+.content{flex:1;padding:28px}
+.card{
+  background:white;
+  padding:26px;
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.07);
+  max-width:750px;
+  margin:0 auto;
+  text-align:right;
+}
+.header h2{margin:0 0 18px;font-size:24px;font-weight:800}
+
+.fraction{display:inline-block;text-align:center;line-height:1;margin:0 4px}
+.fraction .top{font-size:15px}
+.fraction .bottom{font-size:15px}
+.fraction .bar{border-top:2px solid #000;width:100%;margin:1px 0}
+
+.question-text{font-size:19px;line-height:1.8;margin-bottom:22px}
+
+.answers{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.choice{
+  padding:14px 18px;
+  background:#fff;
+  border:1px solid #dce4f3;
+  border-radius:12px;
+  font-size:18px;
+  cursor:pointer;
+}
+.choice:hover{background:#eef6ff}
+.choice.selected{background:#e6f0ff;border-color:#2176d2}
+
+.controls{display:flex;justify-content:center;gap:14px;margin-top:24px}
+.note{margin-top:10px;text-align:center;color:var(--muted)}
+
+.nav-row{
+  display:flex;justify-content:center;gap:16px;
+  margin-top:26px;padding-top:18px;
+  border-top:2px solid #eef3fa;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <h3>قائمة التقدم</h3>
+  <div id="progressList" class="progress-list"></div>
+  <div id="progressSummary" class="progress-summary"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <button class="btn sidebar-btn" onclick="location.href='index.html'">
+    العودة إلى القائمة الرئيسية
+  </button>
+</aside>
+
+<!-- MAIN -->
+<main class="content">
+  <div class="card">
+
+    <div class="header">
+      <h2>مثال 9 — اختيار مدة الفيلم</h2>
+    </div>
+
+    <div class="question-text">
+  مازن يريد أن يشاهد فيلمًا مدته بين
+  <strong>1&nbsp;1/2</strong>
+  ساعة إلى <strong>2</strong> ساعة.<br>
+  أي من الأفلام التالية يجب أن يختار؟
+</div>
+
+
+    <div class="answers">
+      <div class="choice" data-value="A">(A) فيلم مدته 59 دقيقة.</div>
+      <div class="choice" data-value="B">(B) فيلم مدته 102 دقيقة.</div>
+      <div class="choice" data-value="C">(C) فيلم مدته 121 دقيقة.</div>
+      <div class="choice" data-value="D">(D) فيلم مدته 150 دقيقة.</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="checkBtn">تحقق</button>
+    </div>
+    <div class="note" id="feedback"></div>
+
+    <div class="nav-row">
+      <button class="btn" id="prevBtn">رجوع</button>
+      <button class="btn" id="nextBtn">التالي</button>
+    </div>
+
+  </div>
+</main>
+
+
+</div>
+
+<script>
+/* SESSION */
+const SESSION_KEY="timss_current_user";
+const PAGE_ID="example9";
+const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!session) location.href="login.html";
+
+const isTeacher=session.type==="teacher";
+const STORAGE_KEY=isTeacher
+  ?"timss_progress_teacher"
+  :"timss_progress_"+session.id;
+
+function readProgress(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}
+function writeProgress(p){localStorage.setItem(STORAGE_KEY,JSON.stringify(p))}
+
+/* SIDEBAR */
+const PAGE_LIST=[
+ "example1.html","example2.html","example3.html","example4.html",
+ "example5.html","example6.html","example7.html","example8.html",
+ "example9.html","example10.html","example11.html","example12.html"
+];
+
+function renderSidebar(){
+  const list=document.getElementById("progressList");
+  const sum=document.getElementById("progressSummary");
+  const data=readProgress();
+  list.innerHTML="";
+  let done=0;
+
+  PAGE_LIST.forEach((p,i)=>{
+    const id="example"+(i+1);
+    const st=data[id];
+    const answered=st?.answered===true;
+    if(answered) done++;
+
+    const div=document.createElement("div");
+    div.className="progress-item"+(answered?" answered":"");
+    div.innerHTML=`<div class="bullet"></div><span>مثال ${i+1}</span>`;
+    div.onclick=()=>location.href=p;
+    list.appendChild(div);
+  });
+
+  sum.textContent=`${done} / ${PAGE_LIST.length} مكتملة`;
+}
+renderSidebar();
+
+/* ANSWERS */
+let selected=null;
+document.querySelectorAll(".choice").forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
+    c.classList.add("selected");
+    selected=c.dataset.value;
+    feedback.textContent="";
+  };
+});
+
+const CORRECT="B";
+
+/* CHECK */
+checkBtn.onclick=()=>{
+  if(!selected){
+    feedback.textContent="اختر إجابة أولاً.";
+    return;
+  }
+
+  const correct=(selected===CORRECT);
+  const p=readProgress();
+  p[PAGE_ID]={answered:true,correct,answer:selected};
+  writeProgress(p);
+  renderSidebar();
+
+  feedback.textContent=isTeacher
+    ? (correct?"✔ إجابة صحيحة":"✖ إجابة خاطئة")
+    : "تم حفظ إجابتك.";
+};
+
+/* RESTORE */
+(function(){
+  const st=readProgress()[PAGE_ID];
+  if(!st) return;
+  selected=st.answer;
+  const el=document.querySelector(`.choice[data-value="${selected}"]`);
+  if(el) el.classList.add("selected");
+  feedback.textContent=isTeacher
+    ? (st.correct?"✔ إجابة صحيحة":"✖ إجابة خاطئة")
+    : "تم استرجاع إجابتك السابقة.";
+})();
+
+/* NAV */
+prevBtn.onclick=()=>location.href="example8.html";
+nextBtn.onclick=()=>location.href="example10.html";
+</script>
+
+</body>
+</html>
